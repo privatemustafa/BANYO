@@ -11,5 +11,5 @@ jobs:
         shell: bash
         run: |
           cd ios
-          xcodebuild -project ColorbyMUSTAFAGUMUS.xcodeproj -scheme ColorbyMUSTAFAGUMUS -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -120
+          xcodebuild -project tonea.xcodeproj -scheme tonea -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -120
           exit ${PIPESTATUS[0]}

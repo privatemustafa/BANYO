@@ -30,7 +30,7 @@ enum ImageUtil {
 }
 
 enum PhotoStore {
-    static let albumName = "ColorbyMUSTAFAGUMUS"
+    static let albumName = "tonea"
     private static var cache: [String: PHFetchResult<PHAsset>] = [:]
     private static let q = DispatchQueue(label: "cbm.photos")
 

@@ -1,11 +1,11 @@
-# ColorbyMUSTAFAGUMUS — iOS
+# tonea — iOS
 
 Aynı editör (`app/src/main/assets/index.html`), iPhone'un kendi galerisi ve kaydetme ile.
 
 ## Kendi iPhone'una kurmak (Mac'te)
 1. `brew install xcodegen`
 2. Bu klasörde: `xcodegen generate`
-3. `open ColorbyMUSTAFAGUMUS.xcodeproj`
+3. `open tonea.xcodeproj`
 4. Xcode → hedef → Signing & Capabilities → Team: Apple ID'ni seç
 5. iPhone'u kabloyla bağla, Run (▶)
 

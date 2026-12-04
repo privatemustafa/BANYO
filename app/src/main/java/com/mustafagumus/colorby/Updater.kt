@@ -43,7 +43,7 @@ object Updater {
 
     fun download(ctx: Context, info: Info, onProgress: (Int) -> Unit): File? = try {
         val dir = File(ctx.cacheDir, "update").apply { deleteRecursively(); mkdirs() }
-        val out = File(dir, "ColorbyMUSTAFAGUMUS-${info.name}.apk")
+        val out = File(dir, "tonea-${info.name}.apk")
         val conn = URL(info.url).openConnection() as HttpURLConnection
         conn.instanceFollowRedirects = true
         conn.connectTimeout = 15000

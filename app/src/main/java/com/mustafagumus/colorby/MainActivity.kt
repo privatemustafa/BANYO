@@ -201,8 +201,8 @@ class MainActivity : ComponentActivity() {
             val out = JSONArray()
             try {
                 val proj = arrayOf(MediaStore.Images.Media._ID, MediaStore.Images.Media.DATE_TAKEN, MediaStore.Images.Media.DATE_ADDED, MediaStore.Images.Media.WIDTH, MediaStore.Images.Media.HEIGHT)
-                val sel = if (filter == "edited") "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?" else null
-                val args = if (filter == "edited") arrayOf("Pictures/ColorbyMUSTAFAGUMUS%") else null
+                val sel = if (filter == "edited") "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? OR ${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?" else null
+                val args = if (filter == "edited") arrayOf("Pictures/tonea%", "Pictures/ColorbyMUSTAFAGUMUS%") else null
                 contentResolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, proj, sel, args, "${MediaStore.Images.Media.DATE_ADDED} DESC")?.use { c ->
                     if (c.moveToPosition(offset)) {
                         var n = 0
@@ -230,13 +230,13 @@ class MainActivity : ComponentActivity() {
         }
 
         @JavascriptInterface
-        fun saveImage(b64: String, name: String): String = save(b64, name, "image/jpeg", MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "Pictures/ColorbyMUSTAFAGUMUS")
+        fun saveImage(b64: String, name: String): String = save(b64, name, "image/jpeg", MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "Pictures/tonea")
 
         @JavascriptInterface
         fun saveVideo(b64: String, mime: String): String {
             val clean = mime.substringBefore(';')
             val ext = if (clean.contains("mp4")) "mp4" else "webm"
-            return save(b64, "CBM_gelisme_${System.currentTimeMillis()}.$ext", clean, MediaStore.Video.Media.EXTERNAL_CONTENT_URI, "Movies/ColorbyMUSTAFAGUMUS")
+            return save(b64, "CBM_gelisme_${System.currentTimeMillis()}.$ext", clean, MediaStore.Video.Media.EXTERNAL_CONTENT_URI, "Movies/tonea")
         }
 
         @JavascriptInterface
@@ -308,7 +308,7 @@ class MainActivity : ComponentActivity() {
             main.post {
                 AlertDialog.Builder(this)
                     .setTitle("Yeni sürüm: ${info.name}")
-                    .setMessage("ColorbyMUSTAFAGUMUS güncellensin mi?")
+                    .setMessage("tonea güncellensin mi?")
                     .setPositiveButton("Güncelle") { _, _ ->
                         val pd = ProgressDialog(this).apply { setMessage("İndiriliyor…"); setProgressStyle(ProgressDialog.STYLE_HORIZONTAL); max = 100; setCancelable(false); show() }
                         io.execute {
