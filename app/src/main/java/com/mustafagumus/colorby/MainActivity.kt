@@ -3,7 +3,16 @@ package com.mustafagumus.colorby
 import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.app.ProgressDialog
+import android.Manifest
+import android.content.ContentUris
 import android.content.ContentValues
+import android.content.pm.PackageManager
+import android.util.Size
+import android.view.HapticFeedbackConstants
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.core.content.ContextCompat
+import org.json.JSONArray
+import org.json.JSONObject
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
@@ -42,9 +51,14 @@ class MainActivity : ComponentActivity() {
     private val sharedDir by lazy { File(cacheDir, "shared").apply { mkdirs() } }
 
     // our own picker: every image is decoded natively (HEIC, DNG, orientation) and handed to the page
-    private val imagePicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+    private val imagePicker = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(40)) { uris ->
         if (uris.isNotEmpty()) importUris(uris)
     }
+    private val permAsk = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { _ ->
+        web.evaluateJavascript("window.cbmGalleryReady&&cbmGalleryReady('${galleryPermission()}')", null)
+    }
+    private val thumbDir by lazy { File(cacheDir, "thumbs").apply { mkdirs() } }
+    private val photoDir by lazy { File(cacheDir, "photos").apply { mkdirs() } }
     // plain <input type=file> inside the page (reference photo, .cube LUT)
     private val pickForPage = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         fileCallback?.onReceiveValue(uris.toTypedArray()); fileCallback = null
@@ -59,6 +73,8 @@ class MainActivity : ComponentActivity() {
 
         val loader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .addPathHandler("/thumb/") { path -> serveThumb(path) }
+            .addPathHandler("/photo/") { path -> servePhoto(path) }
             .addPathHandler("/shared/") { path ->
                 val f = File(sharedDir, path.substringBefore('?'))
                 if (f.exists()) WebResourceResponse("image/jpeg", null, FileInputStream(f)) else null
@@ -159,7 +175,56 @@ class MainActivity : ComponentActivity() {
 
     inner class Bridge {
         @JavascriptInterface
-        fun pickImages() { main.post { imagePicker.launch(arrayOf("image/*")) } }
+        fun pickImages() { main.post { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } }
+
+        @JavascriptInterface
+        fun galleryPermission(): String = this@MainActivity.galleryPermission()
+
+        @JavascriptInterface
+        fun requestGallery() {
+            main.post {
+                val perms = when {
+                    Build.VERSION.SDK_INT >= 34 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+                    Build.VERSION.SDK_INT >= 33 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES)
+                    else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+                }
+                permAsk.launch(perms)
+            }
+        }
+
+        /** One page of the phone's photos, newest first. filter = "all" or "edited" (our own exports). */
+        @JavascriptInterface
+        fun galleryPage(offset: Int, limit: Int, filter: String): String {
+            val out = JSONArray()
+            try {
+                val proj = arrayOf(MediaStore.Images.Media._ID, MediaStore.Images.Media.DATE_TAKEN, MediaStore.Images.Media.DATE_ADDED, MediaStore.Images.Media.WIDTH, MediaStore.Images.Media.HEIGHT)
+                val sel = if (filter == "edited") "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?" else null
+                val args = if (filter == "edited") arrayOf("Pictures/ColorbyMUSTAFAGUMUS%") else null
+                contentResolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, proj, sel, args, "${MediaStore.Images.Media.DATE_ADDED} DESC")?.use { c ->
+                    if (c.moveToPosition(offset)) {
+                        var n = 0
+                        do {
+                            val taken = c.getLong(1)
+                            out.put(JSONObject().put("id", c.getLong(0)).put("date", if (taken > 0) taken else c.getLong(2) * 1000).put("w", c.getInt(3)).put("h", c.getInt(4)))
+                            n++
+                        } while (n < limit && c.moveToNext())
+                    }
+                }
+            } catch (e: Exception) { }
+            return out.toString()
+        }
+
+        @JavascriptInterface
+        fun haptic(kind: String) {
+            main.post {
+                val k = when {
+                    kind == "tick" -> HapticFeedbackConstants.CLOCK_TICK
+                    Build.VERSION.SDK_INT >= 30 -> HapticFeedbackConstants.CONFIRM
+                    else -> HapticFeedbackConstants.LONG_PRESS
+                }
+                web.performHapticFeedback(k)
+            }
+        }
 
         @JavascriptInterface
         fun saveImage(b64: String, name: String): String = save(b64, name, "image/jpeg", MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "Pictures/ColorbyMUSTAFAGUMUS")
@@ -173,6 +238,49 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun version(): String = "v" + Updater.currentCode(this@MainActivity)
+    }
+
+    fun galleryPermission(): String {
+        fun ok(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
+        return when {
+            Build.VERSION.SDK_INT >= 33 && ok(Manifest.permission.READ_MEDIA_IMAGES) -> "full"
+            Build.VERSION.SDK_INT >= 34 && ok(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) -> "partial"
+            Build.VERSION.SDK_INT < 33 && ok(Manifest.permission.READ_EXTERNAL_STORAGE) -> "full"
+            else -> "none"
+        }
+    }
+
+    private fun idOf(path: String): Long? = path.substringBefore('?').substringBefore('.').toLongOrNull()
+
+    /** Small contact-sheet frame for the home screen, cached on disk. */
+    private fun serveThumb(path: String): WebResourceResponse? {
+        val id = idOf(path) ?: return null
+        val f = File(thumbDir, "$id.jpg")
+        if (!f.exists()) try {
+            val uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
+            val bmp = contentResolver.loadThumbnail(uri, Size(420, 420), null)
+            f.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 82, it) }
+            bmp.recycle()
+        } catch (e: Exception) { return null }
+        return WebResourceResponse("image/jpeg", null, FileInputStream(f))
+    }
+
+    /** Full photo for the editor: decoded natively (orientation, HEIC, DNG), max 4000 px. */
+    private fun servePhoto(path: String): WebResourceResponse? {
+        val id = idOf(path) ?: return null
+        val f = File(photoDir, "$id.jpg")
+        if (!f.exists()) try {
+            photoDir.listFiles()?.sortedBy { it.lastModified() }?.dropLast(24)?.forEach { it.delete() }
+            val uri = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
+            val bmp = ImageDecoder.decodeBitmap(ImageDecoder.createSource(contentResolver, uri)) { dec, info, _ ->
+                dec.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                val w = info.size.width; val h = info.size.height; val m = maxOf(w, h)
+                if (m > 4000) { val s = 4000f / m; dec.setTargetSize((w * s).toInt(), (h * s).toInt()) }
+            }
+            f.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 95, it) }
+            bmp.recycle()
+        } catch (e: Exception) { return null }
+        return WebResourceResponse("image/jpeg", null, FileInputStream(f))
     }
 
     private fun save(b64: String, name: String, mime: String, collection: Uri, dir: String): String = try {
