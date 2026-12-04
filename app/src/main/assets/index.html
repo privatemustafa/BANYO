@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ColorbyMUSTAFAGUMUS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Anton&family=Playfair+Display:wght@700&family=Special+Elite&family=Permanent+Marker&family=VT323&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
@@ -174,7 +174,8 @@ html.native .app{width:100%!important;height:100dvh!important;border:0!important
 html.safelight{--acc:#ff3a2a;--soft:#c2483c;--ink:#ff5a4a;--mut:#9a2c22;--chip:#1c0503;--chip2:#2d0906;--bg:#070000}
 html.safelight body{background:#0a0000}html.safelight .app,html.safelight .home,html.safelight .panel{background:var(--bg)}
 html.safelight .tool.on i,html.safelight .nav button.on{color:#1a0200}
-.top{padding:10px 10px 4px}
+.top{padding:calc(10px + env(safe-area-inset-top)) 10px 4px}
+.htop{padding-top:calc(12px + env(safe-area-inset-top))!important}
 #saveBtn{width:auto;padding:0 16px;height:38px;border-radius:19px;background:var(--ink);color:#000;font-weight:600;font-size:14px;margin-left:4px}
 #saveBtn svg{display:none}#saveBtn::after{content:"Kaydet"}
 .stage{display:grid;place-items:center;margin:2px 12px 0}
@@ -1084,8 +1085,9 @@ $("resetAll").onclick=()=>{S=JSON.parse(JSON.stringify(D));S.look="orig";S.t={..
   g.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")set(!p.classList.contains("open"))};g.tabIndex=0}
 
 seg();
-(async()=>{if(!NATIVE){const bin=atob(SAMPLE.split(",")[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-  imgs=[await load(new Blob([u],{type:"image/jpeg"}),"Örnek kare")];film();ui();paint();commit()}else{seg();ui()}showHome()})();
+(async()=>{if(!NATIVE){const b64=x=>{const bin=atob(x.split(",")[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:"image/jpeg"})};
+  if(window.CBM_DEMO){imgs=[];for(const [i,d] of window.CBM_DEMO.entries()){const it=await load(b64(d),"Kare "+(i+1));it.date=Date.now()-Math.floor(i/4)*86400000*(1+i%2);imgs.push(it)}}
+  else imgs=[await load(b64(SAMPLE),"Örnek kare")];film();ui();paint();commit()}else{seg();ui()}showHome()})();
 
 }
 </script>

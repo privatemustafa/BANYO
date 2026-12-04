@@ -1,0 +1,38 @@
+name: ColorbyMUSTAFAGUMUS
+options:
+  bundleIdPrefix: com.mustafagumus
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  ColorbyMUSTAFAGUMUS:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+      - path: Sources
+      - path: ../app/src/main/assets
+        type: folder
+        buildPhase: resources
+    info:
+      path: Sources/Info.plist
+      properties:
+        CFBundleDisplayName: ColorbyMUSTAFAGUMUS
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UIViewControllerBasedStatusBarAppearance: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSPhotoLibraryUsageDescription: Galerini kontak baskı gibi göstermek ve fotoğraflarını açmak için.
+        NSPhotoLibraryAddUsageDescription: Düzenlediğin fotoğraf ve videoları galerine kaydetmek için.
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mustafagumus.colorby
+        PRODUCT_NAME: ColorbyMUSTAFAGUMUS
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
