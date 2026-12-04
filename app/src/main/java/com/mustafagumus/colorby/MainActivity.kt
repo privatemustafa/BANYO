@@ -175,6 +175,9 @@ class MainActivity : ComponentActivity() {
 
     inner class Bridge {
         @JavascriptInterface
+        fun exitApp() { main.post { finish() } }
+
+        @JavascriptInterface
         fun pickImages() { main.post { imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) } }
 
         @JavascriptInterface

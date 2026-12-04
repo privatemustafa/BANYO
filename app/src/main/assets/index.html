@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ColorbyMUSTAFAGUMUS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Anton&family=Playfair+Display:wght@700&family=Special+Elite&family=Permanent+Marker&family=VT323&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Anton&family=Playfair+Display:wght@700&family=Special+Elite&family=VT323&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a pro mobile editor, black and exact; the photo is the only colour besides one orange
    IDEA: a darkroom app laid out like a camera editor: segmented modes, a tick ruler, a row of round tools
@@ -106,6 +106,7 @@ html.native .app{width:100%!important;height:100dvh!important;border:0!important
 .tin:focus{outline:2px solid var(--acc)}
 .wheels{display:flex;justify-content:space-around;padding:0 14px 4px}
 .wh{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--mut)}
+.cvbox{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}.cvbox canvas{width:min(320px,86vw);height:auto;aspect-ratio:16/9;touch-action:none;border-radius:14px;background:#111}.cvch{width:100%;padding:0 12px}
 .wh canvas{width:84px;height:84px;border-radius:50%;touch-action:none;cursor:crosshair}
 </style>
 <div class="panel" id="panel"><div class="grab" id="grab" title="Paneli büyüt"><i></i></div>
@@ -154,10 +155,11 @@ html.native .app{width:100%!important;height:100dvh!important;border:0!important
 <div class="home" id="home" hidden>
   <div class="htop"><span class="brandt">Color<b>byMUSTAFAGUMUS</b></span>
     <button class="ib" id="bulb" title="Karanlık oda"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/></svg></button>
+    <button class="ib" id="hSet" title="Ayarlar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
     <button class="ib" id="hOpen" title="Foto aç"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg></button></div>
   <div class="hchips" id="hchips"><button class="chip on" data-f="all">Galeri</button><button class="chip" data-f="edited">Düzenlenenler</button></div>
   <div class="hgrid" id="hgrid"></div>
-  <div class="hsel" id="hsel" hidden><span id="hselN"></span><button class="chip" id="hselX">Vazgeç</button><button class="chip on" id="hselGo">Düzenle</button></div>
+  <div class="hsel" id="hsel" hidden><span id="hselN"></span><button class="chip" id="hselX">Vazgeç</button><button class="chip" id="hselPaste" hidden>Ayarı uygula · kaydet</button><button class="chip on" id="hselGo">Düzenle</button></div>
   <div class="hload" id="hload" hidden>Açılıyor…</div>
 </div>
 <div class="modal" id="modal" hidden><div class="mbox"><div class="mt" id="mTitle"></div><input class="tin" id="mInput" maxlength="24"><div class="mb" id="mBtns"></div></div></div>
@@ -177,8 +179,8 @@ html.safelight .tool.on i,html.safelight .nav button.on{color:#1a0200}
 .top{padding:calc(10px + env(safe-area-inset-top)) 10px 4px}
 .htop{padding-top:calc(12px + env(safe-area-inset-top))!important}
 #saveBtn{width:auto;padding:0 16px;height:38px;border-radius:19px;background:var(--ink);color:#000;font-weight:600;font-size:14px;margin-left:4px}
-#saveBtn svg{display:none}#saveBtn::after{content:"Kaydet"}
-.stage{display:grid;place-items:center;margin:2px 12px 0}
+#saveBtn svg{display:none}#saveBtn::after{content:"Kaydet"}html[lang=en] #saveBtn::after{content:"Save"}
+.stage{display:grid;place-items:center;margin:2px 12px 0;min-height:0;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
 .stage>canvas{position:static!important;grid-area:1/1;width:auto!important;height:auto!important;max-width:100%;max-height:100%;border-radius:26px;object-fit:fill!important;transform-origin:center;will-change:transform}
 #viewB{pointer-events:none}
 .panel{background:#000;box-shadow:none;border-radius:0;margin-top:6px}
@@ -221,13 +223,13 @@ html.safelight .tool.on i,html.safelight .nav button.on{color:#1a0200}
 .htop{display:flex;align-items:center;gap:2px;padding:12px 8px 4px 18px}.htop .brandt{font-size:16px}
 .hchips{display:flex;gap:8px;padding:6px 14px 4px}
 .hgrid{flex:1;overflow-y:auto;padding:0 0 110px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.hday{font:22px "Permanent Marker",cursive;color:#ece8dd;padding:20px 18px 10px;transform:rotate(-1.2deg);transform-origin:left}
+.hday{font:600 11px "Inter Tight",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#7c7c7c;padding:26px 20px 12px}
 html.safelight .hday{color:var(--ink)}
-.hstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));row-gap:12px}
-.hf{position:relative;background:#0c0c0c;padding:15px 3px 16px;display:block;border-radius:0}
-.hf::before,.hf::after{content:"";position:absolute;left:0;right:0;height:5px;background:repeating-linear-gradient(90deg,transparent 0 3px,#e9e7e2 3px 8px,transparent 8px 12px);opacity:.9}
-.hf::before{top:5px}.hf::after{bottom:5px}
-.hf img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:2px;background:#161616}
+/* photos straight on black, on a grid, each a hair off-straight */
+.hstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:16px 12px;padding:2px 16px;content-visibility:auto;contain-intrinsic-size:auto 320px}
+.hf{position:relative;display:block;padding:0;background:none;border-radius:0;transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--r,0deg));transition:transform .25s}
+.hf:active{transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--r,0deg)) scale(.97)}
+.hf img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:0;background:#121212}
 .hf .mk{position:absolute;inset:2px -2px;width:calc(100% + 4px);height:calc(100% - 4px);pointer-events:none;opacity:0;transition:opacity .15s}
 .hf .mk path{fill:none;stroke:#d8202a;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .hf.sel .mk{opacity:1}
@@ -236,6 +238,8 @@ html.safelight .hday{color:var(--ink)}
 .hmore{text-align:center;color:var(--mut);padding:20px}
 .hsel{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;padding:10px 10px 10px 18px;border-radius:26px;background:#1a1a1acc;backdrop-filter:blur(16px)}
 .hsel span{flex:1;font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c1c1ee6;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:40;pointer-events:none;backdrop-filter:blur(12px)}
+.prog{position:fixed;inset:0;z-index:39;display:grid;place-items:center;background:#000c;color:#fff;font-size:16px;text-align:center}.prog small{display:block;color:#9a9a9a;margin-top:8px;font-size:13px}
 .hload{position:absolute;inset:0;display:grid;place-items:center;background:#000a;font-size:16px;z-index:7}
 @media(min-width:720px){
   html.native .app{display:grid!important;grid-template-columns:minmax(0,1fr) 420px;grid-template-rows:auto auto minmax(0,1fr)}
@@ -259,6 +263,12 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 
 // ============ colour ============
 function interp(l,S,C,o){let i=0;while(i<S.length-2&&l>S[i+1])i++;const t=clamp((l-S[i])/(S[i+1]-S[i]));for(let c=0;c<3;c++)o[c]=C[i][c]+(C[i+1][c]-C[i][c])*t}
+// tone curve: five points at 0, ¼, ½, ¾, 1 joined by a monotone cubic
+const CV0=[0,.25,.5,.75,1],cvId=p=>!p||p.every((v,i)=>Math.abs(v-CV0[i])<1e-3);
+function curveAt(p,x){const X=CV0,n=5,d=[],m=[];for(let i=0;i<4;i++)d.push((p[i+1]-p[i])/.25);m[0]=d[0];m[4]=d[3];for(let i=1;i<4;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;
+  for(let i=0;i<4;i++){if(d[i]===0){m[i]=m[i+1]=0;continue}const a=m[i]/d[i],b=m[i+1]/d[i],h=a*a+b*b;if(h>9){const t=3/Math.sqrt(h);m[i]=t*a*d[i];m[i+1]=t*b*d[i]}}
+  const k=Math.min(3,Math.max(0,Math.floor(x/.25))),t=(x-X[k])/.25,t2=t*t,t3=t2*t;return (2*t3-3*t2+1)*p[k]+(t3-2*t2+t)*.25*m[k]+(-2*t3+3*t2)*p[k+1]+(t3-t2)*.25*m[k+1]}
+const CVC=new Map();function curveTab(p){if(cvId(p))return null;const key=p.join(",");let T=CVC.get(key);if(T)return T;T=new Float32Array(1025);for(let i=0;i<=1024;i++)T[i]=curveAt(p,i/1024);CVC.set(key,T);if(CVC.size>20)CVC.delete(CVC.keys().next().value);return T}
 function gmapFn(stops,cols,keep,sat,pre=l=>l){const C=cols.map(c=>c.map(v=>v/255)),m=[0,0,0];
   return (r,g,b,o)=>{const l=.299*r+.587*g+.114*b;interp(clamp(pre(l)),stops,C,m);
     const x=m[0]+(r-l)*keep,y=m[1]+(g-l)*keep,z=m[2]+(b-l)*keep,lo=(x+y+z)/3;
@@ -307,6 +317,15 @@ const LOOKS=[
   {id:"garaj",name:"Garaj",grp:"Seri",lut:bake(gmapFn([0, 0.12, 0.3, 0.5, 0.7, 0.88, 1],[[12, 6, 9], [32, 28, 34], [66, 78, 88], [110, 136, 148], [150, 180, 188], [194, 216, 218], [238, 248, 248]],0.8,1.05,l=>(Math.pow(l,1.05)*1.0+0))),t:tx({"grain": 0.12, "gsize": 0.45, "cgrain": 0.2, "soft": 0.45, "hal": 0.35, "vig": 0.25, "fade": 0.15})},
   {id:"gecef",name:"Gece Filmi",grp:"Seri",lut:bake(gmapFn([0, 0.1, 0.2, 0.35, 0.55, 0.8, 1],[[8, 22, 14], [16, 36, 24], [30, 48, 36], [64, 74, 60], [118, 116, 104], [178, 170, 160], [230, 224, 214]],0.9,1.0,l=>(Math.pow(l,1.15)*1.0+0))),t:tx({"grain": 0.12, "gsize": 0.45, "cgrain": 0.2, "soft": 0.35, "hal": 0.45, "vig": 0.3, "fade": 0.1}),date:true},
   {id:"portra",name:"Portra Flaş",grp:"Seri",lut:bake(gmapFn([0, 0.18, 0.38, 0.58, 0.78, 1],[[46, 41, 28], [66, 60, 44], [104, 98, 80], [146, 140, 118], [188, 186, 168], [232, 234, 226]],0.95,1.12,l=>(Math.pow(l,1.0)*1.0+0))),t:tx({"grain": 0.12, "gsize": 0.4, "cgrain": 0.16, "soft": 0.3, "hal": 0.3, "fade": 0.3, "vig": 0.2})},
+  // matched from editorial references (Dec 2026), grain 5%
+  {id:"e_nosignal",name:"No Signal",grp:"Editoryal",lut:bake(gmapFn([0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],[[21, 20, 32], [34, 32, 43], [54, 42, 48], [74, 52, 56], [92, 67, 66], [107, 88, 85], [136, 117, 108], [162, 141, 125], [190, 165, 140], [209, 192, 167], [220, 206, 186]],0.9,0.94)),t:tx({grain:.05,gsize:.35,soft:.12,hal:.08,vig:.15})},
+  {id:"e_vetements",name:"Vitrin Flaş",grp:"Editoryal",lut:bake(gmapFn([0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],[[6, 7, 9], [35, 36, 33], [64, 63, 57], [92, 87, 78], [110, 111, 110], [141, 136, 132], [170, 164, 156], [194, 191, 185], [213, 214, 215], [232, 234, 237], [253, 253, 253]],1.0,0.935)),t:tx({grain:.05,gsize:.3,soft:.05,vig:.08})},
+  {id:"e_salon",name:"Salon",grp:"Editoryal",lut:bake(gmapFn([0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],[[6, 15, 8], [29, 37, 28], [57, 54, 43], [89, 70, 51], [123, 88, 54], [154, 110, 65], [175, 133, 89], [189, 156, 126], [201, 183, 186], [226, 221, 228], [249, 251, 250]],0.8,1.229)),t:tx({grain:.05,gsize:.35,soft:.14,hal:.08,vig:.22,fade:.1})},
+  {id:"e_sofa",name:"Kanepe",grp:"Editoryal",lut:bake(gmapFn([0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],[[17, 18, 17], [39, 39, 33], [67, 58, 41], [91, 74, 53], [118, 88, 58], [147, 106, 64], [167, 125, 81], [181, 143, 103], [193, 162, 129], [206, 191, 176], [218, 211, 210]],0.8,1.29)),t:tx({grain:.05,gsize:.35,soft:.14,hal:.06,vig:.2,fade:.08})},
+  {id:"e_library",name:"Kütüphane",grp:"Editoryal",lut:bake(gmapFn([0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],[[9, 26, 42], [26, 39, 53], [50, 49, 58], [74, 60, 63], [110, 70, 63], [128, 86, 70], [139, 105, 78], [155, 125, 89], [171, 150, 108], [186, 186, 168], [202, 206, 194]],0.8,1.044)),t:tx({grain:.05,gsize:.35,soft:.12,hal:.06,vig:.25})},
+  {id:"e_teal",name:"Teal Gece",grp:"Editoryal",lut:bake(gmapFn([0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],[[9, 11, 14], [17, 23, 25], [21, 41, 41], [25, 54, 51], [33, 67, 60], [51, 86, 76], [80, 125, 108], [120, 157, 128], [166, 191, 155], [197, 217, 186], [211, 227, 198]],0.7,1.118)),t:tx({grain:.05,gsize:.35,soft:.08,hal:.05,vig:.3})},
+  {id:"e_green",name:"Yeşil Flare",grp:"Editoryal",lut:bake(gmapFn([0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],[[1, 22, 1], [13, 37, 15], [34, 64, 39], [55, 93, 63], [76, 119, 86], [100, 146, 114], [124, 168, 146], [148, 187, 184], [171, 201, 221], [197, 218, 245], [221, 231, 253]],0.06,1.0)),t:tx({grain:.05,gsize:.4,soft:.2,bloom:.45,hal:.1,vig:.2})},
+  {id:"e_xray",name:"Röntgen Gri",grp:"Editoryal",lut:bake(gmapFn([0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],[[250, 250, 250], [205, 205, 205], [165, 165, 165], [130, 130, 130], [100, 100, 100], [74, 74, 74], [53, 53, 53], [36, 36, 36], [25, 25, 25], [18, 18, 18], [15, 15, 15]],0,1)),t:tx({grain:.05,gsize:.4,soft:.18,bloom:.25,vig:.35})},
 ];
 const THERM=[
   {name:"Ironbow",c:["#000000","#1b0638","#5a0a7a","#a3136f","#e0382e","#f7861b","#fbd239","#ffffe6"]},
@@ -370,16 +389,17 @@ const hsv=(h,s,v)=>{const f=n=>{const k=(n+h*6)%6;return v-v*s*Math.max(0,Math.m
 const wheelOff=([x,y])=>{const a=Math.hypot(x,y);if(a<.01)return[0,0,0];const c=hsv(((Math.atan2(-y,x)/6.2832)+1)%1,1,1),m=(c[0]+c[1]+c[2])/3;return c.map(v=>(v-m)*a*.22)};
 
 // ============ state ============
-const FONTS=[["Inter Tight","Grotesk",600],["Beezle","Beezle",400],["Hogfish","Hogfish",400],["Brunson","Brunson",400],["Brunson Rough","Brunson Rough",400],["Akira Expanded","Akira Expanded",400],["Coolvetica","Coolvetica",400],["Coolvetica Comp","Coolvetica Comp",400],["Stretch Pro","Stretch Pro",400],["Creato Display","Creato Display",400],["Sveningsson","Sveningsson",400],["LT Superior","LT Superior",400],["Coluna","Coluna",400],["Anton","Anton",400],["Playfair Display","Serif",700],["Special Elite","Daktilo",400],["Permanent Marker","Marker",400],["VT323","Piksel",400],["Courier Prime","Mono",700]];
+const FONTS=[["Inter Tight","Grotesk",600],["Beezle","Beezle",400],["Hogfish","Hogfish",400],["Brunson","Brunson",400],["Brunson Rough","Brunson Rough",400],["Akira Expanded","Akira Expanded",400],["Coolvetica","Coolvetica",400],["Coolvetica Comp","Coolvetica Comp",400],["Stretch Pro","Stretch Pro",400],["Creato Display","Creato Display",400],["Sveningsson","Sveningsson",400],["LT Superior","LT Superior",400],["Coluna","Coluna",400],["Anton","Anton",400],["Playfair Display","Serif",700],["Special Elite","Daktilo",400],["VT323","Piksel",400],["Courier Prime","Mono",700]];
 const D={look:"eski",t:{...LOOKS[1].t},
-  c:{str:1,exp:0,con:0,sat:0,temp:0,tint:0,wl:[0,0],wm:[0,0],wh:[0,0]},
+  c:{str:1,exp:0,con:0,sat:0,temp:0,tint:0,wl:[0,0],wm:[0,0],wh:[0,0],cv:[0,.25,.5,.75,1]},
   th:{on:false,kind:"pal",inv:false,pal:2,src:.55,con:.5,blur:.35,edge:.45,bands:0,cross:true,scale:true,hud:true,heat:.45,hsize:.28,gain:.55,spot:.55,noise:.55,glow:.55,lines:.2},
   mo:{mode:"off",len:.35,ang:0,bend:0,jit:.25,flash:0,trail:.35,size:.35},
   subj:{x:.5,y:.5},
-  fx:{cam:"none",flash:0,fsh:.5,fsize:.35,dbl:-1,dmode:"film",dmix:.55,slit:0,spos:.6,sdir:"r",swave:.35,copy:0},
+  fx:{cam:"none",flash:0,fsh:.5,fsize:.35,dbl:-1,dmode:"film",dmix:.55,slit:0,spos:.6,sdir:"r",swave:.35,copy:0,gb:0,gbm:"all",gbf:.35},
   txt:[],ti:-1,
   logo:{id:"none",color:"#ece9e2",size:.42,op:.92,embed:.65,x:.5,y:.5},
-  k:{frame:"none",ratio:"orig",auto:true,out:"orig",date:false,lay:"single",strips:3,sel:[],film:""}};
+  ig:{f:"none",fit:"fill",pad:.08,car:1},
+  k:{frame:"none",ratio:"orig",auto:true,out:"orig",date:false,lay:"single",strips:3,sel:[],film:"",grid:"3x3",gap:.35,gvig:.5}};
 let S=JSON.parse(JSON.stringify(D)),imgs=[],cur=0,mode="look",tool=null,hist=[],hi=-1,interacting=false;
 for(const [id,,,src] of OVS){const im=new Image();im.onload=()=>{OV[id]=im;if(S.t.ov===id)paint()};im.src=src}
 const LOGO={};for(const k in LOGO_SRC){const im=new Image();im.onload=()=>{LOGO[k]=im;if(S.logo.id===k)paint()};im.src=LOGO_SRC[k]}
@@ -387,9 +407,15 @@ if(document.fonts)document.fonts.ready.then(()=>{FONTS.forEach(f=>document.fonts
 
 // ============ the pipeline ============
 const FR={pola:1,polascan:1,m66:1,mini:46/62,wide:99/62};
-const RATIOS={"1:1":1,"4:5":.8,"9:16":9/16,"3:2":1.5,"16:9":16/9};
-function cropRect(it,s,force){let r=force||FR[s.k.frame]||(s.k.frame==="n35"?(it.w>=it.h?1.5:2/3):0)||RATIOS[s.k.ratio]||(s.fx&&s.fx.cam==="dv"?(it.w>=it.h?4/3:3/4):0)||it.w/it.h;
-  let cw=it.w,ch=it.w/r;if(ch>it.h){ch=it.h;cw=ch*r}return{x:(it.w-cw)*clamp(it.ox??.5),y:(it.h-ch)*clamp(it.oy??.5),w:cw,h:ch}}
+const RATIOS={"1:1":1,"4:5":.8,"3:4":.75,"9:16":9/16,"3:2":1.5,"16:9":16/9};
+// per-photo geometry: quarter turns, mirror, straighten (degrees), crop zoom
+const G0={rot:0,fl:false,ang:0,zm:1};const geoOf=it=>it.geo||G0;const geoOn=g=>g.rot||g.fl||g.ang||g.zm!==1;
+function cropRect(it,s,force){const g=geoOf(it),q=g.rot&1,ew=q?it.h:it.w,eh=q?it.w:it.h;
+  let r=force||FR[s.k.frame]||(s.k.frame==="n35"?(ew>=eh?1.5:2/3):0)||RATIOS[s.k.ratio]||(s.fx&&s.fx.cam==="dv"?(ew>=eh?4/3:3/4):0)||ew/eh;
+  let cw=ew,ch=ew/r;if(ch>eh){ch=eh;cw=ch*r}cw/=g.zm;ch/=g.zm;
+  if(g.ang){const a=Math.abs(g.ang)*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),f=Math.min(1,ew/(cw*c+ch*sn),eh/(cw*sn+ch*c));cw*=f;ch*=f;
+    const bx=cw*c+ch*sn,by=cw*sn+ch*c;return{x:(ew-cw)/2+(clamp(it.ox??.5)-.5)*Math.max(0,ew-bx),y:(eh-ch)/2+(clamp(it.oy??.5)-.5)*Math.max(0,eh-by),w:cw,h:ch,ew,eh}}
+  return{x:(ew-cw)*clamp(it.ox??.5),y:(eh-ch)*clamp(it.oy??.5),w:cw,h:ch,ew,eh}}
 function outLong(it,s){if(s.k.out==="1080")return 1920;if(s.k.out==="4k")return 3840;if(s.k.lay!=="single")return 3000;const cr=cropRect(it,s);return Math.max(cr.w,cr.h)}
 
 let baseCache=[];
@@ -399,10 +425,11 @@ function render(it,s,seed,long,opt={}){
   const cr=cropRect(it,s,opt.ratio),sc=long/Math.max(cr.w,cr.h),w=Math.max(2,Math.round(cr.w*sc)),h=Math.max(2,Math.round(cr.h*sc));
   const cv=mkCv(w,h),x=cv.getContext("2d",{willReadFrequently:true}),n=w*h,o=[0,0,0],rn=rng(seed),px=Math.max(w,h)/2000,look=LOOKS.find(l=>l.id===s.look)||LOOKS[0],C=s.c,F=s.fx;
   // ---- stage 1: the "negative" (crop, balance, motion, double exposure, flash, camera). Cached while only colour/texture/type change.
-  const key=it.id!=null&&!opt.noCache?JSON.stringify([it.id,w,h,cr,s.k.auto,C.exp,s.mo,s.subj,F.cam,F.flash,F.fsh,F.fsize,F.dbl,F.dmode,F.dmix,F.dbl>=0?[imgs[F.dbl]?.ox,imgs[F.dbl]?.oy]:0,!!opt.hq]):null;
+  const key=it.id!=null&&!opt.noCache?JSON.stringify([it.id,w,h,cr,geoOf(it),s.k.auto,C.exp,s.mo,s.subj,F.cam,F.flash,F.fsh,F.fsize,F.dbl,F.dmode,F.dmix,F.dbl>=0?[imgs[F.dbl]?.ox,imgs[F.dbl]?.oy]:0,!!opt.hq]):null;
   let base;
   const hit=key&&baseCache.find(b=>b.key===key);if(hit)base=hit.base;
-  else{x.imageSmoothingQuality="high";{const sr=srcFor(it,sc),k=sr.width/it.w;x.drawImage(sr,cr.x*k,cr.y*k,cr.w*k,cr.h*k,0,0,w,h)}const px8=x.getImageData(0,0,w,h).data;
+  else{x.imageSmoothingQuality="high";{const sr=srcFor(it,sc),k=sr.width/it.w,g=geoOf(it);if(!geoOn(g))x.drawImage(sr,cr.x*k,cr.y*k,cr.w*k,cr.h*k,0,0,w,h);
+    else{x.save();x.fillStyle="#000";x.fillRect(0,0,w,h);x.translate(w/2,h/2);x.scale(w/cr.w,h/cr.h);x.rotate(g.ang*Math.PI/180);x.translate(cr.ew/2-(cr.x+cr.w/2),cr.eh/2-(cr.y+cr.h/2));x.rotate(g.rot*Math.PI/2);if(g.fl)x.scale(-1,1);x.drawImage(sr,0,0,sr.width,sr.height,-it.w/2,-it.h/2,it.w,it.h);x.restore()}}const px8=x.getImageData(0,0,w,h).data;
     const bs=s.k.auto?it.stats:{wb:[1,1,1],g:1},ev=Math.pow(2,C.exp+(F.cam==="ccd"?.3:0)),kn=.62,mov=s.mo.mode!=="off",cam=F.cam,
       useSh=s.k.auto||C.exp!==0||mov||F.flash>0||F.dbl>=0||cam!=="none",sh=cam==="ccd"?v=>v:v=>v<kn?v:kn+(1-kn)*(1-Math.exp(-(v-kn)/(1-kn)));
     base=new Float32Array(n*3);
@@ -416,6 +443,7 @@ function render(it,s,seed,long,opt={}){
     if(cam!=="none")camSrgb(base,w,h,cam,rng(seed+7));
     if(key&&n<4e6){baseCache.unshift({key,base});if(baseCache.length>3)baseCache.length=3}}
   // ---- stage 2: colour
+  const CT=curveTab(C.cv),cvF=v=>{if(v<=0)return CT[0]+v;if(v>=1)return CT[1024]+(v-1);const f=v*1024,i=f|0;return CT[i]+(CT[i+1]-CT[i])*(f-i)};
   const conF=v=>{v=v<0?0:v>1?1:v;return C.con>0?v+(v*v*(3-2*v)-v)*C.con*1.2:.5+(v-.5)*(1+C.con*.5)};
   const c=new Float32Array(n*3),wl=wheelOff(C.wl),wm=wheelOff(C.wm),wh=wheelOff(C.wh),th=s.th.on;
   for(let i=0;i<n;i++){let r=base[i*3],g=base[i*3+1],b=base[i*3+2];
@@ -426,8 +454,10 @@ function render(it,s,seed,long,opt={}){
       if(C.temp||C.tint){r*=1+C.temp*.08;b*=1-C.temp*.08;g*=1+C.tint*.06}
       if(wl[0]||wl[1]||wl[2]||wm[0]||wm[1]||wm[2]||wh[0]||wh[1]||wh[2]){const l=clamp(.299*r+.587*g+.114*b),a=(1-l)**1.5,mm=4*l*(1-l)*.8,hh=l**1.5;
         r+=wl[0]*a+wm[0]*mm+wh[0]*hh;g+=wl[1]*a+wm[1]*mm+wh[1]*hh;b+=wl[2]*a+wm[2]*mm+wh[2]*hh}}
+    if(CT){r=cvF(r);g=cvF(g);b=cvF(b)}
     c[i*3]=r;c[i*3+1]=g;c[i*3+2]=b}
   if(th)heatMode(c,w,h,s,px,rng(seed+11));
+  if(s.fx.gb>0)gblur(c,w,h,s.fx);
   // ---- stage 3: the print, the copy, the scan
   const marks=[];const A=logoMask(s.logo,w,h,px);if(A)marks.push([A,hex(s.logo.color),s.logo.embed]);
   for(const T of s.txt){const M=textMask(T,w,h);if(M)marks.push([M,hex(T.color),T.embed])}
@@ -668,10 +698,32 @@ function stripCollage(s,long){const r=RATIOS[s.k.ratio]||.8,W=Math.round(r>=1?lo
   x.fillStyle="#000";x.fillRect(0,0,W,H);const st={...s,txt:[],logo:{...s.logo,id:"none"},k:{...s.k,frame:"none",date:false}};
   for(let i=0;i<N;i++){const idx=(cur+i)%imgs.length,p=render(imgs[idx],st,seedOf(idx)+i,Math.max(W,sh),{ratio:W/sh,noFrame:true});x.drawImage(p,0,Math.round(i*(sh+g)),W,Math.round(sh))}
   return cv}
+// grid on black: cells cut from the photos in order, black gutters, light-box falloff at each cell edge
+function gridSheet(s,long){const [cols,rows]=s.k.grid.split("x").map(Number),r=s.k.ratio==="orig"?1:(RATIOS[s.k.ratio]||1),W=Math.round(r>=1?long:long*r),H=Math.round(r>=1?long/r:long),
+  u=Math.min(W,H),m=Math.round(u*(.03+.05*s.k.gap)),g=Math.round(u*(.008+.045*s.k.gap)),cw=(W-2*m-(cols-1)*g)/cols,ch=(H-2*m-(rows-1)*g)/rows,cv=mkCv(W,H),x=cv.getContext("2d");
+  x.fillStyle="#000";x.fillRect(0,0,W,H);const st={...s,txt:[],logo:{...s.logo,id:"none"},k:{...s.k,frame:"none",date:false}};
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const n=j*cols+i,idx=(cur+n)%imgs.length,X=Math.round(m+i*(cw+g)),Y=Math.round(m+j*(ch+g)),w=Math.round(cw),h=Math.round(ch);
+    const p=render(imgs[idx],st,seedOf(idx)+n,Math.max(w,h),{ratio:w/h,noFrame:true});x.drawImage(p,X,Y,w,h);
+    if(s.k.gvig>0){const e=Math.min(w,h)*(.06+.16*s.k.gvig),a=.35+.55*s.k.gvig;for(const [x0,y0,x1,y1,rx,ry,rw,rh] of [[X,0,X+e,0,X,Y,e,h],[X+w,0,X+w-e,0,X+w-e,Y,e,h],[0,Y,0,Y+e,X,Y,w,e],[0,Y+h,0,Y+h-e,X,Y+h-e,w,e]]){
+      const gr=x.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,`rgba(0,0,0,${a})`);gr.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gr;x.fillRect(rx,ry,rw,rh)}}}
+  return cv}
 function marksOn(cv,s){const w=cv.width,h=cv.height,px=Math.max(w,h)/2000,L=[];const A=logoMask(s.logo,w,h,px);if(A)L.push([A,hex(s.logo.color)]);for(const T of s.txt){const M=textMask(T,w,h);if(M)L.push([M,hex(T.color)])}
   if(L.length){const x=cv.getContext("2d",{willReadFrequently:true}),id=x.getImageData(0,0,w,h),d=id.data;for(const [M,c] of L)for(let i=0;i<w*h;i++){const a=M[i];if(a>0)for(let q=0;q<3;q++)d[i*4+q]+=(c[q]*255-d[i*4+q])*a}x.putImageData(id,0,0)}
   if(s.k.date)drawDate(cv.getContext("2d"),w,h);return cv}
-function compose(s,long,hq){const it=imgs[cur];if(s.k.lay==="contact"){imgFrame.st={...s,txt:[],logo:{...s.logo,id:"none"},k:{...s.k,frame:"none",date:false}};return marksOn(contactSheet(s,long,imgFrame,imgs.length),s)}if(s.k.lay==="strip")return marksOn(stripCollage(s,long),s);return render(it,s,seedOf(cur),long,{hq})}
+// Instagram sizes (Dec 2026): 3:4 is the grid-native tile, 4:5 the classic portrait, carousels share one ratio, max 20 slides
+const IGF={"3:4":[1080,1440],"4:5":[1080,1350],"1:1":[1080,1080],"9:16":[1080,1920]};
+function igOn(s){return !!(s.ig&&s.ig.f!=="none"&&IGF[s.ig.f])}
+function igFrame(o,r,pad){const m=Math.min(.3,pad),Tw=Math.round(Math.max(o.width/(1-2*m),o.height/(1-2*m)*r)),Th=Math.round(Tw/r),cv=mkCv(Tw,Th),x=cv.getContext("2d");
+  x.fillStyle="#000";x.fillRect(0,0,Tw,Th);const k=Math.min(Tw*(1-2*m)/o.width,Th*(1-2*m)/o.height);x.imageSmoothingQuality="high";x.drawImage(o,(Tw-o.width*k)/2,(Th-o.height*k)/2,o.width*k,o.height*k);return cv}
+function igGuides(o,n){const cv=mkCv(o.width,o.height),x=cv.getContext("2d");x.drawImage(o,0,0);x.strokeStyle="#ffffffb0";x.lineWidth=Math.max(2,o.width/700);x.setLineDash([o.width/90,o.width/120]);
+  for(let i=1;i<n;i++){const X=Math.round(o.width*i/n);x.beginPath();x.moveTo(X,0);x.lineTo(X,o.height);x.stroke()}return cv}
+// the exported files: exact Instagram pixels, a carousel cut into slides
+function igOut(o,s){const [W,H]=IGF[s.ig.f],n=s.k.lay==="single"&&s.ig.fit==="fill"?Math.max(1,s.ig.car|0):1,full=mkCv(W*n,H),x=full.getContext("2d");x.imageSmoothingQuality="high";x.fillStyle="#000";x.fillRect(0,0,W*n,H);
+  const k=Math.max(W*n/o.width,H/o.height);x.drawImage(o,(W*n-o.width*k)/2,(H-o.height*k)/2,o.width*k,o.height*k);if(n===1)return [full];
+  return Array.from({length:n},(_,i)=>{const c=mkCv(W,H);c.getContext("2d").drawImage(full,i*W,0,W,H,0,0,W,H);return c})}
+function compose(s,long,hq){const o=compose0(s,long,hq);if(!igOn(s))return o;const [W,H]=IGF[s.ig.f],r=W/H;
+  if(s.k.lay!=="single"||s.ig.fit==="frame")return igFrame(o,r,s.ig.pad);if(s.ig.car>1&&!hq)return igGuides(o,s.ig.car);return o}
+function compose0(s,long,hq){const it=imgs[cur];if(s.k.lay==="contact"){imgFrame.st={...s,txt:[],logo:{...s.logo,id:"none"},k:{...s.k,frame:"none",date:false}};return marksOn(contactSheet(s,long,imgFrame,imgs.length),s)}if(s.k.lay==="strip")return marksOn(stripCollage(s,long),s);if(s.k.lay==="grid")return marksOn(gridSheet(s,long),s);return render(it,s,seedOf(cur),long,{hq,ratio:igOn(s)&&s.ig.fit==="fill"?IGF[s.ig.f][0]/IGF[s.ig.f][1]*Math.max(1,s.ig.car|0):undefined})}
 
 // ============ camera effects ============
 const lumA=(c,n)=>{const l=new Float32Array(n);for(let i=0;i<n;i++)l[i]=.299*c[i*3]+.587*c[i*3+1]+.114*c[i*3+2];return l};
@@ -735,6 +787,13 @@ function copyChain(c,w,h,N,rn,px){const n=w*h,u=Math.max(1,px);let l=lumA(c,n);c
   const mix=Math.min(1,N/3);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,e=1-.12*Math.min(1,N/10)*Math.pow(Math.max(0,1-Math.min(x,w-x,y,h-y)/(.06*Math.min(w,h))),2),v=l[i]*e;
     for(let q=0;q<3;q++)c[i*3+q]+=(v*[.97,.965,.95][q]+.01-c[i*3+q])*mix}}
 // slit-scan: the print was dragged across the scanner glass after the line
+// gaussian blur: whole frame, edges (sharp centre) or tilt-shift band; size follows the frame so preview = export
+function gblur(c,w,h,F){const sig=F.gb*F.gb*Math.max(w,h)*.035+F.gb*1.5;if(sig<.5)return;const b=gaussRGB(c,w,h,sig),n=w*h;
+  if(F.gbm==="all"){for(let i=0;i<n*3;i++)c[i]=b[i];return}
+  const f=clamp(F.gbf);for(let y=0;y<h;y++){const v=(y/(h-1||1)-.5)*2;for(let x=0;x<w;x++){let d;
+    if(F.gbm==="tilt")d=Math.abs(v);else{const u=(x/(w-1||1)-.5)*2;d=Math.sqrt(u*u+v*v)*.75}
+    const e0=f*.9,e1=e0+.25+.3*(1-f);let m=(d-e0)/(e1-e0);if(m<=0)continue;if(m>1)m=1;m=m*m*(3-2*m);const i=(y*w+x)*3;
+    c[i]+=(b[i]-c[i])*m;c[i+1]+=(b[i+1]-c[i+1])*m;c[i+2]+=(b[i+2]-c[i+2])*m}}}
 function slitScan(c,w,h,F,rn){const src=c.slice(),a=F.slit,hor=F.sdir==="r"||F.sdir==="l",len=hor?w:h,across=hor?h:w,L0=Math.round(clamp(F.spos,.02,.98)*len),fwd=F.sdir==="r"||F.sdir==="d";
   const wob=new Float32Array(len);let wv=0;for(let t=0;t<len;t++){wv+=rn.n()*.5;wv*=.985;wob[t]=wv*F.swave*across*.004}
   const band=new Float32Array(across);let bv=0;for(let t=0;t<across;t++){bv+=rn.n()*.15;bv*=.97;band[t]=bv*.05*a}
@@ -770,8 +829,8 @@ function rollContact(){if(!roll||!roll.frames.length)return null;const fr=roll.f
   const port=p.height>p.width,r=port?2/3:1.5,cw=Math.min(p.width,p.height*r),ch=cw/r;const o=mkCv(Math.round(cw),Math.round(ch));o.getContext("2d").drawImage(p,(p.width-cw)/2,(p.height-ch)/2,cw,ch,0,0,cw,ch);return port?rot90(o):o},fr.length)}
 
 // ============ UI ============
-const MODES=[["look","Look"],["doku","Doku"],["renk","Renk"],["isi","Isı & Gece"],["hareket","Low shutter"],["kamera","Kamera"],["tarayici","Tarayıcı"],["yazi","Yazı"],["logo","Logo"],["kadraj","Kadraj"],["sablon","Şablon"]];
-const IC={grain:"M6 6h.01M12 6h.01M18 6h.01M9 12h.01M15 12h.01M6 18h.01M12 18h.01M18 18h.01",gsize:"M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0M12 12m-8 0a8 8 0 1016 0 8 8 0 10-16 0",cgrain:"M7 9h.01M17 9h.01M12 16h.01M7 9m-3 0a3 3 0 106 0a3 3 0 10-6 0M14 9a3 3 0 106 0 3 3 0 10-6 0M9 16a3 3 0 106 0 3 3 0 10-6 0",
+const MODES=[["look","Look"],["doku","Doku"],["renk","Renk"],["isi","Isı & Gece"],["hareket","Low shutter"],["kamera","Kamera"],["tarayici","Tarayıcı"],["blur","Blur"],["yazi","Yazı"],["logo","Logo"],["kadraj","Kadraj"],["sablon","Şablon"],["ig","Instagram"],["toplu","Toplu"]];
+const IC={ecopy:"M8 8h12v12H8zM4 16V4h12",epaste:"M9 4h6v3H9zM6 5H4v16h16V5h-2M8 12h8M8 16h5",ebatch:"M4 15v4h16v-4M12 4v11M8 11l4 4 4-4M3 4h4",igf:"M4 4h16v16H4zM12 12m-4 0a4 4 0 108 0 4 4 0 10-8 0M17 7h.01",igfit:"M3 3h18v18H3zM7 7h10v10H7z",igpad:"M3 3h18v18H3zM8 8h8v8H8z",igcar:"M2 6h6v12H2zM9 6h6v12H9zM16 6h6v12h-6z",gang:"M3 17L21 7M3 21h18M8 21a5 5 0 00-1-3",gzm:"M6 2v16h16M2 6h16v16",grot:"M20 12a8 8 0 11-3-6.2M20 4v5h-5",gfl:"M12 3v18M8 7L4 17h4zM16 7l4 10h-4z",gres:"M4 4h16v16H4z",curve:"M4 20C9 20 8 4 20 4M4 20h16M4 20V4",grain:"M6 6h.01M12 6h.01M18 6h.01M9 12h.01M15 12h.01M6 18h.01M12 18h.01M18 18h.01",gsize:"M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0M12 12m-8 0a8 8 0 1016 0 8 8 0 10-16 0",cgrain:"M7 9h.01M17 9h.01M12 16h.01M7 9m-3 0a3 3 0 106 0a3 3 0 10-6 0M14 9a3 3 0 106 0 3 3 0 10-6 0M9 16a3 3 0 106 0 3 3 0 10-6 0",
   dust:"M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2",scratch:"M4 18L20 6M8 20l10-8",mottle:"M5 12c0-4 3-7 7-7s7 2 7 6-3 8-7 8-7-3-7-7z",soft:"M12 3c3 5 6 8 6 11a6 6 0 01-12 0c0-3 3-6 6-11z",hal:"M12 8a4 4 0 100 8 4 4 0 000-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5",
   bloom:"M12 12m-2 0a2 2 0 104 0 2 2 0 10-4 0M12 12m-6 0a6 6 0 1012 0 6 6 0 10-12 0M12 12m-9 0a9 9 0 1018 0 9 9 0 10-18 0",orb:"M15 9m-5 0a5 5 0 1010 0 5 5 0 10-10 0M4 20l6-6",vig:"M3 5h18v14H3zM12 12m-5 0a5 4 0 1010 0 5 4 0 10-10 0",fade:"M12 3a9 9 0 000 18zM12 3a9 9 0 010 18",print:"M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z",
   str:"M4 20L20 4M6 6h.01M18 18h.01",exp:"M12 3a9 9 0 100 18V3zM12 3a9 9 0 010 18",con:"M12 3a9 9 0 100 18 9 9 0 000-18zM12 3v18",sat:"M12 3c3 5 6 8 6 11a6 6 0 01-12 0c0-3 3-6 6-11zM9 14h6",temp:"M10 13V5a2 2 0 014 0v8a4 4 0 11-4 0z",tint:"M12 12m-8 0a8 8 0 1016 0 8 8 0 10-16 0M12 4v16",wheels:"M12 12m-9 0a9 9 0 1018 0 9 9 0 10-18 0M12 3v9l7 5",
@@ -785,17 +844,20 @@ Object.assign(IC,{len:"M3 12h14M13 8l4 4-4 4M3 7h6M3 17h6",ang:"M4 20h16M4 20L16
   mtext:"M5 5h14M12 5v14M9 19h6",font:"M4 20l6-16h4l6 16M7 14h10",tcolor:"M12 3a9 9 0 100 18c1 0 2-1 2-2s-1-2 0-3 2 0 3 0a4 4 0 004-4c0-5-4-9-9-9z",rot:"M20 12a8 8 0 11-3-6.2M20 4v5h-5",sp:"M4 6v12M20 6v12M8 12h8M10 10l-2 2 2 2M14 10l2 2-2 2",
   lay:"M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z",strips:"M3 4h18v4H3zM3 10h18v4H3zM3 16h18v4H3z",sel:"M12 12m-9 0a9 6 0 1018 0 9 6 0 10-18 0",film:"M4 3h16v18H4zM4 7h16M4 17h16M7 3v4M11 3v4M15 3v4"});
 Object.assign(IC,{cam:"M3 8h4l2-3h6l2 3h4v11H3zM12 17a4 4 0 100-8 4 4 0 000 8z",fshadow:"M9 4a5 5 0 100 10 5 5 0 000-10M14 14l6 6M12 18l4 2",dbl:"M9 12m-6 0a6 6 0 1012 0 6 6 0 10-12 0M15 12m-6 0a6 6 0 1012 0 6 6 0 10-12 0",dmode:"M4 4h16v16H4zM4 20L20 4",dmix:"M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4",slit:"M12 3v18M12 8h9M12 12h9M12 16h9",spos:"M12 3v18M8 7l4-4 4 4",sdir:"M4 12h14M14 8l4 4-4 4",swave:"M3 12c3-6 6 6 9 0s6 6 9 0",copy:"M8 4h11v14H8zM5 7v13h11",roll:"M12 12m-8 0a8 8 0 1016 0 8 8 0 10-16 0M12 12m-2 0a2 2 0 104 0 2 2 0 10-4 0M12 4v4",video:"M4 6h11v12H4zM15 10l5-3v10l-5-3"});
+Object.assign(IC,{grid:"M3 3h5v5H3zM10 3h5v5h-5zM17 3h4v5h-4zM3 10h5v5H3zM10 10h5v5h-5zM17 10h4v5h-4zM3 17h5v4H3zM10 17h5v4h-5zM17 17h4v4h-4z",gb:"M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0M12 12m-6.5 0a6.5 6.5 0 1013 0 6.5 6.5 0 10-13 0M12 12m-9.5 0a9.5 9.5 0 1019 0 9.5 9.5 0 10-19 0",gbm:"M4 12h16M4 7h16M4 17h16",gbf:"M12 12m-4 0a4 4 0 108 0 4 4 0 10-8 0M3 3h4M3 3v4M21 21h-4M21 21v-4"});
 const svg=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[k]||IC.grain}"/></svg>`;
 const NUM=(g,k,l,min=0,max=1,icon)=>({k:icon||k,key:k,l,kind:"num",min,max,get:()=>S[g][k],set:v=>S[g][k]=v,def:()=>D[g][k]});
 const TOG=(g,k,l)=>({k,l,kind:"toggle",get:()=>S[g][k],set:v=>S[g][k]=v});
 const actT=()=>S.txt[S.ti];
+function geoSet(f){const it=imgs[cur];const g={...geoOf(it)};f(g);it.geo=geoOn(g)?g:undefined;commit();paint();ui()}
+const GNUM=(k,l,min,max)=>({k,key:k,l,kind:"num",min,max,get:()=>{const g=geoOf(imgs[cur]||{});return k==="gang"?g.ang/15:(g.zm-1)/2},set:v=>{const it=imgs[cur];const g={...geoOf(it)};if(k==="gang")g.ang=v*15;else g.zm=1+v*2;it.geo=geoOn(g)?g:undefined},def:()=>0});
 const TNUM=(k,l,min=0,max=1)=>({k,l,kind:"num",min,max,get:()=>actT()?.[k]??0,set:v=>{const t=actT();if(t)t[k]=v},def:()=>NEWT()[k]});
 const NEWT=()=>({text:"",font:"Inter Tight",color:"#ffffff",size:.3,rot:0,sp:.1,op:1,embed:.45,x:.5,y:.82});
 function toolsFor(m){
   if(m==="doku")return [["grain","Tane"],["gsize","Tane boyu"],["cgrain","Renkli tane"],["dust","Toz"],["scratch","Çizik"],["mottle","Leke"],["soft","Yumuşak"],["hal","Halation"],["bloom","Glow"],["orb","Işık lekesi"],["vig","Vinyet"],["fade","Soluk"]]
     .map(([k,l])=>({k,l,kind:"num",min:0,max:1,get:()=>S.t[k],set:v=>S.t[k]=v,def:()=>curLook().t[k]}))
     .concat([{k:"print",l:"Scan / Baskı",kind:"chips",min:0,max:1,get:()=>S.t.pAmt,set:v=>S.t.pAmt=v,def:()=>.6,chips:CH.print},{k:"ov",l:"Scan doku",kind:"chips",min:0,max:1,get:()=>S.t.ovAmt,set:v=>S.t.ovAmt=v,def:()=>.6,chips:CH.ov}]);
-  if(m==="renk")return [["str","Yoğunluk",0,1],["exp","Pozlama",-2,2],["con","Kontrast",-1,1],["sat","Doygunluk",-1,1],["temp","Sıcaklık",-1,1],["tint","Ton",-1,1]].map(a=>NUM("c",...a)).concat([{k:"wheels",l:"Tekerlek",kind:"wheels"}]);
+  if(m==="renk")return [["str","Yoğunluk",0,1],["exp","Pozlama",-2,2],["con","Kontrast",-1,1],["sat","Doygunluk",-1,1],["temp","Sıcaklık",-1,1],["tint","Ton",-1,1]].map(a=>NUM("c",...a)).concat([{k:"curve",l:"Eğri",kind:"curve"},{k:"wheels",l:"Tekerlek",kind:"wheels"}]);
   if(m==="isi"){const k=S.th.kind;if(!S.th.on)return [];
     if(k==="nv"||k==="nvt")return [NUM("th","gain","Kazanç"),NUM("th","spot","IR ışık"),NUM("th","noise","Parazit"),NUM("th","glow","Glow",0,1,"nglow"),NUM("th","blur","Yumuşak"),NUM("th","lines","Tarama")];
     if(k==="wh"||k==="bh")return [NUM("th","heat","Özne ısısı"),NUM("th","hsize","Özne boyutu"),NUM("th","src","Kaynak"),NUM("th","con","Kontrast"),NUM("th","glow","Glow",0,1,"nglow"),NUM("th","blur","Yumuşak"),NUM("th","noise","Parazit"),TOG("th","hud","HUD"),TOG("th","cross","Nişangah")];
@@ -805,12 +867,18 @@ function toolsFor(m){
     L.push(NUM("mo","flash","Flaş"),NUM("mo","trail","Işık izi"));if(S.mo.mode==="pan")L.push(NUM("mo","size","Özne boyutu",0,1,"msize"));return base.concat(L)}
   if(m==="kamera"){const L=[{k:"cam",l:"Profil",kind:"chips",chips:CH.cam},NUM("fx","flash","Flaş"),NUM("fx","fsh","Flaş gölgesi",0,1,"fshadow"),NUM("fx","fsize","Özne boyutu",0,1,"msize"),{k:"dbl",l:"Çift poz",kind:"chips",chips:CH.dbl}];
     if(S.fx.dbl>=0)L.push({k:"dmode",l:"Karışım",kind:"chips",chips:CH.dmode},NUM("fx","dmix","Oran",0,1,"dmix"));return L}
+  if(m==="blur"){const L=[{k:"gbm",l:"Tür",kind:"chips",chips:CH.gbm},NUM("fx","gb","Blur",0,1,"gb")];if(S.fx.gbm!=="all")L.push(NUM("fx","gbf","Net alan",0,1,"gbf"));return L}
+  if(m==="toplu")return [{k:"ecopy",l:"Ayarı kopyala",kind:"action",run:copyEdit},{k:"epaste",l:"Yapıştır",kind:"action",run:pasteEdit},
+    {k:"ebatch",l:`Hepsini kaydet (${imgs.length})`,kind:"action",run:()=>batchSave(imgs.map(it=>async()=>{await fullOf(it);return it}),S)}];
+  if(m==="ig"){const L=[{k:"igf",l:"Format",kind:"chips",chips:CH.igf}];if(!igOn(S))return L;L.push({k:"igfit",l:"Yerleşim",kind:"chips",chips:CH.igfit});
+    if(S.ig.fit==="frame")L.push({k:"igpad",key:"igpad",l:"Çerçeve",kind:"num",min:0,max:1,get:()=>S.ig.pad/.25,set:v=>S.ig.pad=v*.25,def:()=>.32});
+    else if(S.k.lay==="single")L.push({k:"igcar",l:"Carousel",kind:"chips",chips:CH.igcar});return L}
   if(m==="tarayici")return [NUM("fx","slit","Kayma",0,1,"slit"),NUM("fx","spos","Çizgi",0,1,"spos"),{k:"sdir",l:"Yön",kind:"chips",chips:CH.sdir},NUM("fx","swave","Dalga",0,1,"swave"),NUM("fx","copy","Fotokopi",0,20,"copy")];
   if(m==="yazi")return [{k:"mtext",l:"Metin",kind:"chips",chips:CH.mtext},{k:"font",l:"Font",kind:"chips",chips:CH.font},{k:"tcolor",l:"Renk",kind:"chips",chips:CH.tcolor},
     TNUM("size","Boyut"),TNUM("rot","Döndür",-1,1),TNUM("sp","Aralık"),TNUM("op","Opaklık"),TNUM("embed","Gömme")];
   if(m==="logo")return [{k:"logo",l:"Logo",kind:"chips",chips:CH.logo},{k:"color",l:"Renk",kind:"chips",chips:CH.color},NUM("logo","size","Boyut"),NUM("logo","op","Opaklık"),NUM("logo","embed","Gömme")];
-  if(m==="kadraj")return [{k:"frame",l:"Çerçeve",kind:"chips",chips:CH.frame},{k:"ratio",l:"Oran",kind:"chips",chips:CH.ratio},{k:"out",l:"Çıktı",kind:"chips",chips:CH.out},TOG("k","auto","Oto denge"),TOG("k","date","Tarih")];
-  if(m==="sablon"){const L=[{k:"lay",l:"Şablon",kind:"chips",chips:CH.lay}];if(S.k.lay==="strip")L.push({k:"strips",l:"Şerit",kind:"chips",chips:CH.strips});
+  if(m==="kadraj")return [GNUM("gang","Düzleştir",-1,1),GNUM("gzm","Kırp",0,1),{k:"grot",l:"Döndür",kind:"action",run:()=>{geoSet(g=>g.rot=(g.rot+1)%4)}},{k:"gfl",l:"Aynala",kind:"action",run:()=>{geoSet(g=>g.fl=!g.fl)}},{k:"gres",l:"Düz",kind:"action",run:()=>{imgs[cur].geo=undefined;imgs[cur].ox=imgs[cur].oy=.5;commit();paint();ui()}},{k:"frame",l:"Çerçeve",kind:"chips",chips:CH.frame},{k:"ratio",l:"Oran",kind:"chips",chips:CH.ratio},{k:"out",l:"Çıktı",kind:"chips",chips:CH.out},TOG("k","auto","Oto denge"),TOG("k","date","Tarih")];
+  if(m==="sablon"){const L=[{k:"lay",l:"Şablon",kind:"chips",chips:CH.lay}];if(S.k.lay==="strip")L.push({k:"strips",l:"Şerit",kind:"chips",chips:CH.strips});if(S.k.lay==="grid")L.push({k:"grid",l:"Düzen",kind:"chips",chips:CH.grid},NUM("k","gap","Boşluk",0,1,"sp"),NUM("k","gvig","Kenar",0,1,"vig"),{k:"ratio",l:"Oran",kind:"chips",chips:CH.ratio});
     if(S.k.lay==="contact")L.push({k:"sel",l:"İşaretle",kind:"toggle",get:()=>S.k.sel.includes(cur),set:v=>{S.k.sel=v?[...new Set([...S.k.sel,cur])]:S.k.sel.filter(i=>i!==cur)}});
     L.push({k:"film",l:"Film yazısı",kind:"chips",chips:CH.film},{k:"roll",l:"Rulo",kind:"chips",chips:CH.roll},{k:"video",l:"Gelişme videosu",kind:"action",run:developVideo});return L}
   return []}
@@ -820,6 +888,10 @@ const CH={
   cam:()=>opt([["none","Yok"],["ccd","CCD 2005"],["disp","Tek kullanımlık"],["dv","DV kamera"],["phone","Telefon 2008"]],()=>S.fx.cam,v=>S.fx.cam=v),
   dbl:()=>[{l:"Kapalı",on:S.fx.dbl<0,go:()=>S.fx.dbl=-1}].concat(imgs.map((it,i)=>i===cur?null:{l:`Kare ${i+1}`,img:it.thumb,on:S.fx.dbl===i,go:()=>S.fx.dbl=i}).filter(Boolean)),
   dmode:()=>opt([["film","Film (topla)"],["screen","Ekran"],["sil","Siluet"]],()=>S.fx.dmode,v=>S.fx.dmode=v),
+  igf:()=>opt([["none","Kapalı"],["3:4","3:4 · 1080×1440"],["4:5","4:5 · 1080×1350"],["1:1","1:1 · 1080"],["9:16","Story · 1080×1920"]],()=>S.ig.f,v=>{S.ig.f=v}),
+  igfit:()=>opt([["fill","Doldur"],["frame","Siyah çerçeve"]],()=>S.ig.fit,v=>{S.ig.fit=v}),
+  igcar:()=>opt([[1,"Tek kare"],[2,"2 kaydırma"],[3,"3 kaydırma"],[4,"4"],[5,"5"],[6,"6"],[8,"8"],[10,"10"]],()=>S.ig.car,v=>{S.ig.car=v}),
+  gbm:()=>opt([["all","Tüm kare"],["edge","Kenarlar"],["tilt","Tilt-shift"]],()=>S.fx.gbm,v=>{S.fx.gbm=v;if(S.fx.gb<.02)S.fx.gb=.35}),
   sdir:()=>opt([["r","→ Sağa"],["l","← Sola"],["d","↓ Aşağı"],["u","↑ Yukarı"]],()=>S.fx.sdir,v=>S.fx.sdir=v),
   roll:()=>roll?[{l:`${roll.name} · ${roll.n}/36`,on:true,go:()=>{}},{l:"Stoğu uygula",go:()=>Object.assign(S,JSON.parse(roll.stock))},{l:"Kontak çıkar",go:()=>{const o=rollContact();if(o)showOut(o,`${roll.name} · ${roll.frames.length} kare kontak`)}},{l:"Ruloyu kapat",go:()=>{roll=null;saveRoll()}}]
     :[{input:{val:rollName,ph:"Rulo adı",set:v=>rollName=v}},{l:"Rulo aç",go:()=>openRoll(rollName)}],
@@ -829,10 +901,11 @@ const CH={
   color:()=>colorChips(()=>S.logo.color,v=>S.logo.color=v),
   tcolor:()=>colorChips(()=>actT()?.color,v=>{if(actT())actT().color=v}),
   frame:()=>opt([["none","Yok"],["pola","Polaroid"],["polascan","Polaroid scan"],["mini","Instax Mini"],["wide","Instax Wide"],["n35","35 mm negatif"],["m66","6×6"]],()=>S.k.frame,v=>S.k.frame=v),
-  ratio:()=>opt([["orig","Orijinal"],["1:1","1:1"],["4:5","4:5"],["9:16","9:16"],["3:2","3:2"],["16:9","16:9"]],()=>S.k.ratio,v=>S.k.ratio=v),
+  ratio:()=>opt([["orig","Orijinal"],["1:1","1:1"],["4:5","4:5"],["3:4","3:4"],["9:16","9:16"],["3:2","3:2"],["16:9","16:9"]],()=>S.k.ratio,v=>S.k.ratio=v),
   out:()=>opt([["orig","Orijinal"],["1080","1080p"],["4k","4K"]],()=>S.k.out,v=>S.k.out=v),
   mmode:()=>opt([["off","Kapalı"],["shake","Sallanma"],["pan","Pan"],["zoom","Zoom"],["spin","Dönme"]],()=>S.mo.mode,v=>S.mo.mode=v),
-  lay:()=>opt([["single","Tekli"],["contact","Kontak baskı"],["strip","Şerit kolaj"]],()=>S.k.lay,v=>S.k.lay=v),
+  lay:()=>opt([["single","Tekli"],["contact","Kontak baskı"],["grid","Grid"]],()=>S.k.lay==="strip"?"grid":S.k.lay,v=>S.k.lay=v),
+  grid:()=>opt([["3x3","3×3"],["2x2","2×2"],["2x3","2×3"],["3x2","3×2"],["1x2","1×2"],["2x1","2×1"],["1x3","1×3"],["3x1","3×1"]],()=>S.k.grid,v=>S.k.grid=v),
   strips:()=>opt([[2,"2 şerit"],[3,"3 şerit"],[4,"4 şerit"]],()=>S.k.strips,v=>S.k.strips=v),
   font:()=>FONTS.map(([f,l])=>({l,font:f,on:actT()?.font===f,go:()=>{if(!actT())addText();actT().font=f}})),
   film:()=>[{input:{val:S.k.film,ph:"Film yazısı",set:v=>S.k.film=v.toUpperCase().slice(0,24)}}],
@@ -840,10 +913,10 @@ const CH={
 function addText(){const t=NEWT();t.y=clamp(.82-S.txt.length*.1,.1,.9);S.txt.push(t);S.ti=S.txt.length-1}
 const colorChips=(get,set)=>[["#ece9e2","Krem"],["#ffffff","Beyaz"],["#c63434","Kırmızı"],["#0d0d0d","Siyah"],["#e9d46a","Sarı"],["#7fd1e6","Buz"],["#ff7a1a","Turuncu"]].map(([v,l])=>({l,sw:v,on:get()===v,go:()=>set(v)})).concat([{l:"Özel",picker:{val:get()||"#ffffff",set}}]);
 const curLook=()=>LOOKS.find(l=>l.id===S.look)||LOOKS[0];
-const fmt=(t,v)=>t.key==="copy"?Math.round(v)+"x":t.key==="ang"?Math.round(v*90)+"°":t.key==="rot"||t.k==="rot"?Math.round(v*90)+"°":t.min<0?(v>0?"+":"")+(t.key==="exp"?v.toFixed(1):Math.round(v*100)):Math.round(v*100)+"%";
+const fmt=(t,v)=>t.key==="gang"?(v*15).toFixed(1)+"°":t.key==="gzm"?(1+v*2).toFixed(2)+"×":t.key==="copy"?Math.round(v)+"x":t.key==="ang"?Math.round(v*90)+"°":t.key==="rot"||t.k==="rot"?Math.round(v*90)+"°":t.min<0?(v>0?"+":"")+(t.key==="exp"?v.toFixed(1):Math.round(v*100)):Math.round(v*100)+"%";
 
 const CATS=[["look","Look","M9 12m-6 0a6 6 0 1012 0 6 6 0 10-12 0M15 12m-6 0a6 6 0 1012 0 6 6 0 10-12 0",["look"]],["ayar","Ayar","M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4",["renk","doku"]],
-  ["efekt","Efekt","M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",["isi","hareket","kamera","tarayici"]],["cikti","Çıktı","M4 4h16v12H4zM8 20h8M12 16v4",["kadraj","sablon","yazi","logo"]]];
+  ["efekt","Efekt","M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z",["isi","hareket","kamera","tarayici","blur"]],["cikti","Çıktı","M4 4h16v12H4zM8 20h8M12 16v4",["kadraj","sablon","ig","yazi","logo","toplu"]]];
 const lastSub={};const catOf=m=>CATS.find(c=>c[3].includes(m));
 function seg(){const c=catOf(mode);lastSub[c[0]]=mode;
   $("nav").innerHTML=CATS.map(([k,l,ic])=>`<button data-c="${k}" class="${k===c[0]?"on":""}" title="${l}" aria-label="${l}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ic}"/></svg></button>`).join("");
@@ -865,9 +938,10 @@ function ui(){const tl=$("tools"),keepX=tl.scrollLeft,keepM=tl.dataset.m;tl.data
   const t=list.find(x=>x.k===tool);if(!t){ctlVis();return}
   if(t.kind==="num"||t.kind==="chips"&&t.get)showRuler(t);
   if(t.kind==="chips")showChips(t.chips());
-  if(t.kind==="wheels")showWheels();ctlVis()}
+  if(t.kind==="wheels")showWheels();if(t.kind==="curve")showCurve();ctlVis()}
 function lookRuler(){if(S.th.on)return;showRuler({k:"str",key:"str",l:"Yoğunluk",kind:"num",min:0,max:1,get:()=>S.c.str,set:v=>S.c.str=v,def:()=>1})}
-function ctlVis(){$("ctl").hidden=$("rulerBox").hidden&&$("chips").hidden&&$("wheels").hidden}
+// the round menu lives in #ctl, so #ctl itself must never be hidden
+function ctlVis(){$("ctl").classList.toggle("bare",$("rulerBox").hidden&&$("chips").hidden&&$("wheels").hidden)}
 function endInteract(){if(interacting){interacting=false;tuneDrag();paint(true)}}
 function showRuler(t){$("rulerBox").hidden=false;$("rName").textContent=t.l;const rv=$("rVal"),ru=$("ruler"),k=240;
   const rr=$("rReset");rr.onclick=()=>{if(t.def){t.set(t.def());sync();paint();commit()}};
@@ -883,6 +957,20 @@ function showChips(cs){const el=$("chips");el.hidden=false;
   el.querySelectorAll("input.tin").forEach(inp=>{const c=cs[+inp.dataset.i];inp.value=c.input.val;inp.oninput=()=>{c.input.set(inp.value);paint();const lbl=el.querySelector(".chip.on");if(lbl&&mode==="yazi")lbl.textContent=inp.value.slice(0,10)||"Yazı"};inp.onchange=()=>commit()});
   el.querySelectorAll("input[type=color]").forEach(p=>{const c=cs[+p.dataset.i];p.oninput=()=>{c.picker.set(p.value);paint()};p.onchange=()=>{commit();ui()}})}
 let wheelBase=null;
+const CVP=[["Düz",[0,.25,.5,.75,1]],["S eğrisi",[0,.19,.5,.81,1]],["Yumuşak S",[0,.22,.5,.78,1]],["Mat siyah",[.09,.29,.52,.76,.98]],["Soluk",[.13,.33,.53,.74,.92]],["Aydınlık",[0,.31,.59,.82,1]],["Karanlık",[0,.18,.41,.68,1]]];
+function showCurve(){const el=$("wheels");el.hidden=false;const W=320,H=180;
+  el.innerHTML=`<div class="cvbox"><canvas id="cvc" width="${W*2}" height="${H*2}"></canvas><div class="chips cvch">${CVP.map(([l,p],i)=>`<button class="chip${S.c.cv&&p.every((v,j)=>Math.abs(v-S.c.cv[j])<.002)?" on":""}" data-i="${i}">${l}</button>`).join("")}</div></div>`;
+  if(!S.c.cv)S.c.cv=CV0.slice();const cv=$("cvc"),x=cv.getContext("2d"),P=24,sx=v=>P+v*(W*2-2*P),sy=v=>H*2-P-v*(H*2-2*P);
+  const draw=()=>{x.clearRect(0,0,W*2,H*2);x.strokeStyle="#ffffff1a";x.lineWidth=2;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(sx(i/4),sy(0));x.lineTo(sx(i/4),sy(1));x.stroke();x.beginPath();x.moveTo(sx(0),sy(i/4));x.lineTo(sx(1),sy(i/4));x.stroke()}
+    x.strokeStyle="#ffffff33";x.setLineDash([6,8]);x.beginPath();x.moveTo(sx(0),sy(0));x.lineTo(sx(1),sy(1));x.stroke();x.setLineDash([]);
+    x.strokeStyle="#9ee06f";x.lineWidth=4;x.beginPath();for(let i=0;i<=100;i++){const v=i/100,y=Math.min(1,Math.max(0,curveAt(S.c.cv,v)));i?x.lineTo(sx(v),sy(y)):x.moveTo(sx(v),sy(y))}x.stroke();
+    S.c.cv.forEach((v,i)=>{x.fillStyle="#000";x.strokeStyle="#fff";x.lineWidth=4;x.beginPath();x.arc(sx(CV0[i]),sy(v),13,0,7);x.fill();x.stroke()})};draw();
+  let k=-1;const at=e=>{const b=cv.getBoundingClientRect();return [((e.clientX-b.left)/b.width*W*2-P)/(W*2-2*P),(H*2-P-(e.clientY-b.top)/b.height*H*2)/(H*2-2*P)]};
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const [u]=at(e);k=Math.round(Math.min(1,Math.max(0,u))*4);interacting=true;
+    cv.onpointermove=ev=>{const [,v]=at(ev);S.c.cv[k]=Math.min(1,Math.max(0,v));draw();paint()};cv.onpointermove(e);
+    cv.onpointerup=cv.onpointercancel=()=>{cv.onpointermove=null;endInteract();commit();el.querySelectorAll(".cvch .chip").forEach(b=>b.classList.remove("on"))}};
+  cv.ondblclick=()=>{S.c.cv=CV0.slice();draw();paint();commit()};
+  el.querySelectorAll(".cvch .chip").forEach(b=>b.onclick=()=>{S.c.cv=CVP[+b.dataset.i][1].slice();commit();paint();showCurve()})}
 function showWheels(){const el=$("wheels");el.hidden=false;el.innerHTML=[["wl","Gölge"],["wm","Orta"],["wh","Işık"]].map(([k,l])=>`<div class="wh"><canvas width="168" height="168" data-k="${k}"></canvas><button data-r="${k}" class="${S.c[k][0]||S.c[k][1]?"ch":""}">${l}${S.c[k][0]||S.c[k][1]?" ↺":""}</button></div>`).join("");
   el.querySelectorAll("button[data-r]").forEach(b=>b.onclick=()=>{S.c[b.dataset.r]=[0,0];commit();paint();showWheels()});
   if(!wheelBase){wheelBase=mkCv(168,168);const x=wheelBase.getContext("2d"),d=x.createImageData(168,168),R=84;for(let y=0;y<168;y++)for(let xx=0;xx<168;xx++){const dx=(xx-R)/R,dy=(y-R)/R,r=Math.hypot(dx,dy),j=(y*168+xx)*4;if(r>1)continue;
@@ -896,10 +984,12 @@ function showWheels(){const el=$("wheels");el.hidden=false;el.innerHTML=[["wl","
 // ---- look thumbnails, rendered one at a time and cached ----
 let thumbSrc=null;const thumbCache=new Map();let thumbQ=[],thumbBusy=false;
 function queueThumb(cv,key,st){const c=thumbCache.get(key);if(c){blit(cv,c);return}thumbQ.push([cv,key,st]);if(!thumbBusy)pumpThumbs()}
-function pumpThumbs(){const j=thumbQ.shift();if(!j){thumbBusy=false;return}thumbBusy=true;setTimeout(()=>{const [cv,key,st]=j;if(!interacting){const o=thumbRender(st);if(o){thumbCache.set(key,o);blit(cv,o)}}else thumbQ.push(j);pumpThumbs()},interacting?120:0)}
+// thumbnails wait while a finger is on the screen (scrolling, swiping) so the touch stays smooth
+let lastTouch=0;for(const ev of ["pointerdown","pointermove","wheel","touchmove"])addEventListener(ev,()=>{lastTouch=performance.now()},{capture:true,passive:true});
+function pumpThumbs(){const j=thumbQ.shift();if(!j){thumbBusy=false;return}thumbBusy=true;const busy=interacting||performance.now()-lastTouch<350;setTimeout(()=>{const [cv,key,st]=j;if(!interacting&&performance.now()-lastTouch>=350){const o=thumbRender(st);if(o){thumbCache.set(key,o);blit(cv,o)}}else thumbQ.unshift(j);pumpThumbs()},busy?140:0)}
 function blit(cv,o){const x=cv.getContext("2d"),s=Math.max(148/o.width,184/o.height);x.clearRect(0,0,148,184);x.drawImage(o,(148-o.width*s)/2,(184-o.height*s)/2,o.width*s,o.height*s)}
 function thumbRender(st){const it=imgs[cur];if(!it)return null;if(!thumbSrc||thumbSrc.it!==it){const b=mkCv(Math.round(it.w*320/Math.max(it.w,it.h)),Math.round(it.h*320/Math.max(it.w,it.h)));b.getContext("2d").drawImage(it.sm||it.pv||it.bmp,0,0,b.width,b.height);thumbSrc={it,s:{bmp:b,w:b.width,h:b.height,stats:it.stats}}}
-  const sm=thumbSrc.s;sm.ox=it.ox;sm.oy=it.oy;st.k.frame="none";st.k.lay="single";st.logo.id="none";st.txt=[];st.mo.mode="off";return render(sm,st,seedOf(cur),200)}
+  const sm=thumbSrc.s;sm.ox=it.ox;sm.oy=it.oy;sm.geo=it.geo;st.k.frame="none";st.k.lay="single";st.logo.id="none";st.txt=[];st.mo.mode="off";return render(sm,st,seedOf(cur),200)}
 function baseSt(){const st=JSON.parse(JSON.stringify(D));st.k.auto=S.k.auto;st.subj={...S.subj};return st}
 // ---- my presets: every setting saved under a name, kept on the phone ----
 let FAVS=new Set((()=>{try{return JSON.parse(localStorage.getItem("cbm-favs")||"[]")}catch(e){return []}})());
@@ -990,8 +1080,8 @@ function subjMark(){slitMark();const el=$("subj"),show=(mode==="hareket"&&["pan"
 function viewBox(){const v=$("view"),r=v.getBoundingClientRect(),st=$("stage").getBoundingClientRect(),s=Math.min(r.width/v.width,r.height/v.height),dw=v.width*s,dh=v.height*s;return{ox:r.left+(r.width-dw)/2-st.left,oy:r.top+(r.height-dh)/2-st.top,dw,dh,left:r.left+(r.width-dw)/2,top:r.top+(r.height-dh)/2}}
 function slitMark(){const el=$("sline");const show=mode==="tarayici"&&S.fx.slit>0&&S.k.lay==="single"&&S.k.frame==="none";el.hidden=!show;if(!show)return;const b=viewBox(),hor=S.fx.sdir==="r"||S.fx.sdir==="l";
   Object.assign(el.style,hor?{left:(b.ox+S.fx.spos*b.dw)+"px",top:b.oy+"px",width:"2px",height:b.dh+"px"}:{left:b.ox+"px",top:(b.oy+S.fx.spos*b.dh)+"px",width:b.dw+"px",height:"2px"})}
-function commit(){const snap=JSON.stringify({S,o:imgs.map(i=>[i.ox,i.oy])});if(hist[hi]===snap)return;hist=hist.slice(0,hi+1);hist.push(snap);if(hist.length>60)hist.shift();hi=hist.length-1;undoState()}
-function restore(){const o=JSON.parse(hist[hi]);S=o.S;o.o.forEach((v,i)=>{if(imgs[i]){imgs[i].ox=v[0];imgs[i].oy=v[1]}});undoState();ui();paint()}
+function commit(){const snap=JSON.stringify({S,o:imgs.map(i=>[i.ox,i.oy,i.geo||null])});if(hist[hi]===snap)return;hist=hist.slice(0,hi+1);hist.push(snap);if(hist.length>60)hist.shift();hi=hist.length-1;undoState()}
+function restore(){const o=JSON.parse(hist[hi]);S=o.S;o.o.forEach((v,i)=>{if(imgs[i]){imgs[i].ox=v[0];imgs[i].oy=v[1];imgs[i].geo=v[2]||undefined}});undoState();ui();paint()}
 function undoState(){$("undoBtn").disabled=hi<=0;$("redoBtn").disabled=hi>=hist.length-1}
 $("undoBtn").onclick=()=>{if(hi>0){hi--;restore()}};$("redoBtn").onclick=()=>{if(hi<hist.length-1){hi++;restore()}};
 function film(){$("film").hidden=imgs.length<2;if(imgs.length<2)return;$("film").innerHTML=imgs.map((_,i)=>`<button class="${i===cur?"on":""}"><img alt=""></button>`).join("");
@@ -1001,7 +1091,8 @@ const NATIVE=!!window.Android;if(NATIVE)document.documentElement.classList.add("
 async function loadBlobs(list){$("busy").classList.add("on");for(const o of imgs)if(o.bmp&&o.bmp.close)o.bmp.close();imgs=[];fullKeep=[];baseCache=[];thumbSrc=null;for(const [b,name] of list)imgs.push(await load(b,name));cur=0;if(imgs[0])keepFull(imgs[0]);S.k.sel=[];S.fx.dbl=-1;if(roll&&roll.stock)Object.assign(S,JSON.parse(roll.stock));thumbCache.clear();resetZoom();H.dirty=true;hideHome();film();ui();paint();commit()}
 $("fileIn").onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;await loadBlobs(fs.map(f=>[f,f.name]));e.target.value=""};
 window.cbmFiles=async n=>{const L=[];for(let i=0;i<n;i++){const r=await fetch(`/shared/${i}.jpg?t=${Date.now()}`);if(r.ok)L.push([await r.blob(),`Foto ${i+1}`])}if(L.length)await loadBlobs(L)};
-window.cbmBack=()=>{if(!$("modal").hidden){$("modal").hidden=true;return true}if(!$("home").hidden){if(H.selMode){homeSel(false);return true}return false}if($("app").classList.contains("full")){exitFull();return true}if(Z.s>1.02){resetZoom();return true}if(!$("sheet").hidden){$("closeSheet").click();return true}if($("panel").classList.contains("open")){$("panel").classList.remove("open");return true}showHome();return true};
+window.cbmBack=()=>{if(!$("modal").hidden){$("modal").hidden=true;return true}if(!$("prog")?.hidden&&$("prog"))return true;if(!$("home").hidden){if(H.selMode){homeSel(false);return true}modal("Uygulamadan çıkılsın mı?",null,[{l:"Kal",main:true},{l:"Çık",go:()=>{try{Android.exitApp()}catch(e){}}}]);return true}if($("app").classList.contains("full")){exitFull();return true}if(Z.s>1.02){resetZoom();return true}if(!$("sheet").hidden){$("closeSheet").click();return true}if($("panel").classList.contains("open")){$("panel").classList.remove("open");return true}modal("Düzenlemeden çıkılsın mı?",null,[{l:"Kal",main:true},{l:"Galeriye dön",go:()=>showHome()}]);hap("tick");return true};
+function slidesPreview(outs){const g=24,w=outs[0].width,h=outs[0].height,cv=mkCv(outs.length*w+(outs.length-1)*g,h),x=cv.getContext("2d");x.fillStyle="#1a1a1a";x.fillRect(0,0,cv.width,h);outs.forEach((c,i)=>x.drawImage(c,i*(w+g),0));return cv}
 function nativeSave(o,prefix){try{return Android.saveImage(o.toDataURL("image/jpeg",.95).split(",")[1],`${prefix}_${Date.now()}.jpg`)}catch(e){return ""}}
 const SAVED_TXT=ok=>NATIVE?(ok?"Galeriye kaydedildi: Pictures/ColorbyMUSTAFAGUMUS.":"Kaydedilemedi, tekrar dene."):"Fotoğrafa basılı tutup kaydedebilirsin; Android uygulamasında bu adım doğrudan galeriye yazar.";
 
@@ -1036,7 +1127,7 @@ stg.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;ptrs.set
     if(drag.t==="logo"){S.logo.x=clamp(drag.a+dx/dw);S.logo.y=clamp(drag.b+dy/dh)}else if(drag.t==="txt"){actT().x=clamp(drag.a+dx/dw);actT().y=clamp(drag.b+dy/dh)}
     else if(drag.t==="subj"){S.subj.x=clamp(drag.a+dx/dw);S.subj.y=clamp(drag.b+dy/dh);subjMark()}
     else if(drag.t==="slit"){const hor=S.fx.sdir==="r"||S.fx.sdir==="l";S.fx.spos=clamp(drag.a+(hor?dx/dw:dy/dh),.02,.98);slitMark()}
-    else{const it=imgs[cur],cr=cropRect(it,S),sx=it.w-cr.w,sy=it.h-cr.h,k=cr.w/dw;if(sx>1)it.ox=clamp(drag.a-dx*k/sx);if(sy>1)it.oy=clamp(drag.b-dy*k/sy)}paint();return}
+    else{const it=imgs[cur],cr=cropRect(it,S),sx=cr.ew-cr.w,sy=cr.eh-cr.h,k=cr.w/dw;if(sx>1)it.ox=clamp(drag.a-dx*k/sx);if(sy>1)it.oy=clamp(drag.b-dy*k/sy)}paint();return}
   if(!gest)return;
   if(gest.t==="pinch"&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);Z.s=clamp(gest.s0*d/gest.d0,1,6);Z.x=gest.x0+((a.x+b.x)/2-gest.mx);Z.y=gest.y0+((a.y+b.y)/2-gest.my);applyZoom();return}
   if(gest.t==="one"){const dx=e.clientX-gest.x,dy=e.clientY-gest.y;if(Math.hypot(dx,dy)>8)gest.moved=true;
@@ -1080,15 +1171,17 @@ function homeRefresh(reset){H.dirty=false;if(reset){H.items=[];H.off=0;H.done=fa
   else{H.items=imgs.map((it,i)=>({local:i,src:it.hthumb||it.thumb,date:it.date||Date.now()}));H.done=true;homeRender()}}
 function homePage(){if(H.loading||H.done)return;H.loading=true;let r=[];try{r=JSON.parse(Android.galleryPage(H.off,90,H.filter))}catch(e){r=[]}
   H.items.push(...r.map(x=>({id:x.id,src:`/thumb/${x.id}.jpg`,date:x.date})));H.off+=r.length;if(r.length<90)H.done=true;H.loading=false;homeRender()}
-function dayLabel(ms){const d=new Date(ms),now=new Date();const s=d.toLocaleDateString("tr-TR",{day:"numeric",month:"long"});return (d.getFullYear()===now.getFullYear()?s:s+" "+d.getFullYear()).toLocaleUpperCase("tr-TR")}
+function dayLabel(ms){const d=new Date(ms),now=new Date();const loc=LANG==="en"?"en-GB":"tr-TR",s=d.toLocaleDateString(loc,{day:"numeric",month:"long"});return (d.getFullYear()===now.getFullYear()?s:s+" "+d.getFullYear()).toLocaleUpperCase(loc)}
+// tiny, stable tilt per photo (≤0.9°, ≤1.5px) from its id
+function tilt(k){let h=2166136261;for(const ch of String(k))h=Math.imul(h^ch.charCodeAt(0),16777619);const r=((h>>>0)%1000)/1000,q=((h>>>10)%1000)/1000,z=((h>>>20)%1000)/1000;return [((r-.5)*1.8).toFixed(2),((q-.5)*3).toFixed(1),((z-.5)*3).toFixed(1)]}
 function homeRender(){const g=$("hgrid");
-  if(NATIVE&&H.perm==="none"){g.innerHTML=`<div class="hperm"><b>Galerin burada kontak baskı gibi dizilsin</b><p>Fotoğraflarını görmek için izin ver. Hiçbir şey telefondan dışarı çıkmaz.</p><button class="chip on" id="hpAsk">İzin ver</button><button class="chip" id="hpPick">İzin vermeden foto seç</button></div>`;
+  if(NATIVE&&H.perm==="none"){g.innerHTML=`<div class="hperm"><b>Galerin burada dizilsin</b><p>Fotoğraflarını görmek için izin ver. Hiçbir şey telefondan dışarı çıkmaz.</p><button class="chip on" id="hpAsk">İzin ver</button><button class="chip" id="hpPick">İzin vermeden foto seç</button></div>`;
     $("hpAsk").onclick=()=>{try{Android.requestGallery()}catch(e){}};$("hpPick").onclick=()=>{try{Android.pickImages()}catch(e){}};return}
   let html="",last="";
   if(NATIVE&&H.perm==="partial")html+=`<div class="hnote">Sadece izin verdiğin fotolar görünüyor <button class="chip" id="hpMore">Daha fazlası</button></div>`;
   if(!H.items.length)html+=`<div class="hperm"><b>${H.filter==="edited"?"Henüz kaydettiğin bir düzenleme yok":"Galeri boş"}</b><p>${NATIVE?"":"Önizlemede telefon galerisi yok. Sağ üstteki + ile foto aç."}</p></div>`;
   H.items.forEach((it,i)=>{const lb=dayLabel(it.date);if(lb!==last){if(last)html+=`</div>`;html+=`<div class="hday">${lb}</div><div class="hstrip">`;last=lb}
-    html+=`<button class="hf${H.sel.has(i)?" sel":""}" data-i="${i}"><img loading="lazy" decoding="async" alt="" src="${it.src}"><svg class="mk" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${markPath(i+1)}"/></svg></button>`});
+    const hs=tilt(it.id||it.src||i);html+=`<button class="hf${H.sel.has(i)?" sel":""}" data-i="${i}" style="--r:${hs[0]}deg;--dx:${hs[1]}px;--dy:${hs[2]}px"><img loading="lazy" decoding="async" alt="" src="${it.src}"><svg class="mk" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${markPath(i+1)}"/></svg></button>`});
   if(last)html+=`</div>`;if(!H.done)html+=`<div class="hmore">…</div>`;g.innerHTML=html;
   const more=$("hpMore");if(more)more.onclick=()=>{try{Android.requestGallery()}catch(e){}}}
 {const g=$("hgrid");let t=null,longP=false,sx=0,sy=0;
@@ -1099,8 +1192,43 @@ function homeRender(){const g=$("hgrid");
   g.addEventListener("contextmenu",e=>e.preventDefault());
   g.addEventListener("scroll",()=>{if(NATIVE&&!H.done&&g.scrollTop+g.clientHeight>g.scrollHeight-900)homePage()})}
 function toggleSel(i){H.sel.has(i)?H.sel.delete(i):H.sel.add(i);const b=$("hgrid").querySelector(`.hf[data-i="${i}"]`);if(b)b.classList.toggle("sel",H.sel.has(i));$("hselN").textContent=`${H.sel.size} kare`;if(!H.sel.size)homeSel(false)}
-function homeSel(on){H.selMode=on;if(!on){H.sel.clear();$("hgrid").querySelectorAll(".hf.sel").forEach(b=>b.classList.remove("sel"))}$("hsel").hidden=!on;$("hselN").textContent=`${H.sel.size} kare`}
-$("hselX").onclick=()=>homeSel(false);$("hselGo").onclick=()=>{const L=[...H.sel].sort((a,b)=>a-b).map(i=>H.items[i]);homeSel(false);openItems(L)};
+function homeSel(on){H.selMode=on;$("hselPaste").hidden=!(on&&CLIP);if(!on){H.sel.clear();$("hgrid").querySelectorAll(".hf.sel").forEach(b=>b.classList.remove("sel"))}$("hsel").hidden=!on;$("hselN").textContent=`${H.sel.size} kare`}
+$("hSet").onclick=()=>modal("Ayarlar · Dil",null,[{l:"Türkçe",main:LANG==="tr",go:()=>setLang("tr")},{l:"English",main:LANG==="en",go:()=>setLang("en")},{l:"Kapat"}]);
+$("hselX").onclick=()=>homeSel(false);
+$("hselPaste").onclick=async()=>{if(!CLIP)return;const L=[...H.sel].sort((a,b)=>a-b).map(i=>H.items[i]);homeSel(false);
+  await batchSave(L.map(it=>async()=>{if(it.local!=null)return imgs[it.local];const r=await fetch(`/photo/${it.id}.jpg`);return r.ok?await load(await r.blob(),`Foto ${it.id}`):null}),CLIP);homeRefresh(true)};$("hselGo").onclick=()=>{const L=[...H.sel].sort((a,b)=>a-b).map(i=>H.items[i]);homeSel(false);openItems(L)};
+
+// ---- language: Turkish source strings, English shown through the DOM when chosen ----
+const EN={"Look": "Look", "Ayar": "Adjust", "Efekt": "Effects", "Çıktı": "Output", "Doku": "Texture", "Renk": "Color", "Isı & Gece": "Heat & Night", "Low shutter": "Low shutter", "Kamera": "Camera", "Tarayıcı": "Scanner", "Blur": "Blur", "Yazı": "Text", "Logo": "Logo", "Kadraj": "Frame", "Şablon": "Layout", "Instagram": "Instagram", "Toplu": "Batch", "Kaydet": "Save", "Geri al": "Undo", "İleri al": "Redo", "Her şeyi sıfırla": "Reset everything", "Galeri": "Gallery", "Düzenlenenler": "Edited", "Foto aç": "Open photo", "Karanlık oda": "Darkroom", "Galerin burada dizilsin": "Your gallery lives here", "Fotoğraflarını görmek için izin ver. Hiçbir şey telefondan dışarı çıkmaz.": "Allow access to see your photos. Nothing leaves your phone.", "İzin ver": "Allow", "İzin vermeden foto seç": "Pick photos without access", "Sadece izin verdiğin fotolar görünüyor": "Only the photos you allowed are shown", "Daha fazlası": "More", "Galeri boş": "Gallery is empty", "Henüz kaydettiğin bir düzenleme yok": "No saved edits yet", "Önizlemede telefon galerisi yok. Sağ üstteki + ile foto aç.": "No phone gallery in the preview. Open a photo with + at the top right.", "Vazgeç": "Cancel", "Düzenle": "Edit", "Ayarı uygula · kaydet": "Apply edit · save", "Açılıyor…": "Opening…", "Önce": "Before", "Sonra": "After", "Önce | Sonra": "Before | After", "Paneli büyüt": "Expand panel", "↺ Sıfırla": "↺ Reset", "Kapat": "Close", "Hazır": "Done", "Tamam": "OK", "Sil": "Delete", "Senin": "Yours", "Favoriler": "Favorites", "Presetlerim": "My presets", "Preset kaydet": "Save preset", "Bu ayarları preset olarak kaydet": "Save these settings as a preset", "Adını değiştir": "Rename", "Üzerine kaydet": "Overwrite", "LUT aktar": "Import LUT", "Referanstan": "From reference", "Ayarlar": "Settings", "Dil": "Language", "Türkçe": "Türkçe", "English": "English", "Düzenlemeden çıkılsın mı?": "Leave this edit?", "Uygulamadan çıkılsın mı?": "Exit the app?", "Kal": "Stay", "Çık": "Exit", "Galeriye dön": "Back to gallery", "Örnek kare": "Sample frame", "Renklendirilmiş foto": "Graded photo", "Video hazırlanıyor…": "Preparing video…", "Video kaydedilemedi.": "Couldn't save the video.", "Kaydedilemedi, tekrar dene.": "Couldn't save, try again.", "Kaydedilemedi: telefonda yer kalmamış olabilir.": "Couldn't save: your phone may be out of space.", "Galeriye kaydedildi: Pictures/ColorbyMUSTAFAGUMUS.": "Saved to gallery: Pictures/ColorbyMUSTAFAGUMUS.", "Fotoğrafa basılı tutup kaydedebilirsin; Android uygulamasında bu adım doğrudan galeriye yazar.": "Long-press the photo to save it; the app writes straight to your gallery.", "Uygulamayı kapatma": "Keep the app open", "Ayar kopyalandı": "Edit copied", "Ayar yapıştırıldı": "Edit pasted", "Önce bir ayar kopyala": "Copy an edit first", "Özneyi sürükle": "Drag the subject", "Logoyu sürükle": "Drag the logo", "Yazıyı sürükle": "Drag the text", "Kadrajı sürükle": "Drag to reframe", "Çizgiyi sürükle": "Drag the line", "Tane": "Grain", "Tane boyu": "Grain size", "Renkli tane": "Color grain", "Toz": "Dust", "Çizik": "Scratches", "Leke": "Mottle", "Yumuşak": "Soft", "Halation": "Halation", "Glow": "Glow", "Işık lekesi": "Light leak", "Vinyet": "Vignette", "Soluk": "Fade", "Scan / Baskı": "Scan / Print", "Scan doku": "Scan texture", "Yoğunluk": "Strength", "Pozlama": "Exposure", "Kontrast": "Contrast", "Doygunluk": "Saturation", "Sıcaklık": "Temperature", "Ton": "Tint", "Tekerlek": "Wheels", "Eğri": "Curve", "Gölge": "Shadows", "Orta": "Mids", "Işık": "Highlights", "Kazanç": "Gain", "IR ışık": "IR light", "Parazit": "Noise", "Tarama": "Scan lines", "Özne ısısı": "Subject heat", "Özne boyutu": "Subject size", "Kaynak": "Source", "Kontur": "Contour", "Bant": "Bands", "Ters ısı": "Invert heat", "Nişangah": "Crosshair", "Skala": "Scale", "Mod": "Mode", "Uzunluk": "Length", "Açı": "Angle", "Titreme": "Jitter", "Flaş": "Flash", "Işık izi": "Light trail", "Profil": "Profile", "Flaş gölgesi": "Flash shadow", "Çift poz": "Double exposure", "Karışım": "Blend", "Oran": "Ratio", "Kayma": "Slit", "Çizgi": "Line", "Yön": "Direction", "Dalga": "Wave", "Fotokopi": "Photocopy", "Tür": "Type", "Net alan": "Sharp area", "Metin": "Text", "Font": "Font", "Boyut": "Size", "Döndür": "Rotate", "Aralık": "Spacing", "Opaklık": "Opacity", "Gömme": "Embed", "Çerçeve": "Frame", "Oto denge": "Auto balance", "Tarih": "Date", "Düzleştir": "Straighten", "Kırp": "Crop", "Aynala": "Mirror", "Düz": "Straight", "Düzen": "Grid", "Boşluk": "Gap", "Kenar": "Edges", "İşaretle": "Mark", "Şerit": "Strips", "Film yazısı": "Film text", "Rulo": "Roll", "Gelişme videosu": "Develop video", "Format": "Format", "Yerleşim": "Placement", "Carousel": "Carousel", "Ayarı kopyala": "Copy edit", "Yapıştır": "Paste", "Kapalı": "Off", "Yok": "None", "Orijinal": "Original", "Tekli": "Single", "Kontak baskı": "Contact sheet", "Grid": "Grid", "Şerit kolaj": "Strip collage", "Tek kare": "Single", "2 kaydırma": "2 slides", "3 kaydırma": "3 slides", "Doldur": "Fill", "Siyah çerçeve": "Black border", "Tüm kare": "Whole frame", "Kenarlar": "Edges", "Tilt-shift": "Tilt-shift", "Sallanma": "Shake", "Pan": "Pan", "Zoom": "Zoom", "Dönme": "Spin", "Yumuşak S": "Soft S", "S eğrisi": "S curve", "Mat siyah": "Matte black", "Aydınlık": "Bright", "Karanlık": "Dark", "Krem": "Cream", "Beyaz": "White", "Kırmızı": "Red", "Siyah": "Black", "Sarı": "Yellow", "Buz": "Ice", "Turuncu": "Orange", "Özel": "Custom", "Polaroid scan": "Polaroid scan", "35 mm negatif": "35 mm negative", "CCD 2005": "CCD 2005", "Tek kullanımlık": "Disposable", "DV kamera": "DV camcorder", "Telefon 2008": "Phone 2008", "Film (topla)": "Film (add)", "Ekran": "Screen", "Siluet": "Silhouette", "→ Sağa": "→ Right", "← Sola": "← Left", "↓ Aşağı": "↓ Down", "↑ Yukarı": "↑ Up", "2 şerit": "2 strips", "3 şerit": "3 strips", "4 şerit": "4 strips", "Rulo adı": "Roll name", "Rulo aç": "Open roll", "Ruloyu kapat": "Close roll", "Stoğu uygula": "Apply stock", "Kontak çıkar": "Make contact sheet", "Yazıyı yaz…": "Type…", "+ Yeni": "+ New", "Mat kağıt": "Matte paper", "Gazete": "Newspaper", "Dergi": "Magazine", "Daktilo": "Typewriter", "Piksel": "Pixel", "Mono": "Mono", "Grotesk": "Grotesk", "Serif": "Serif", "Gece Görüşü": "Night Vision", "Gece Tüp": "Night Tube", "Gece Mavisi": "Night Blue", "Gökkuşağı": "Rainbow", "Arktik": "Arctic", "Lav": "Lava", "Film": "Film", "Lo-fi": "Lo-fi", "Seri": "Series", "Editoryal": "Editorial", "Eski Baskı": "Old Print", "Polaroid Temiz": "Polaroid Clean", "Sarı Rüya": "Yellow Dream", "Sert S/B": "Hard B&W", "Mavi Sis": "Blue Haze", "Lila Baskı": "Lilac Print", "Riso Gece": "Riso Night", "Röntgen": "X-Ray", "Röntgen Negatif": "X-Ray Negative", "Flaş Gece": "Night Flash", "Çöl": "Desert", "Garaj": "Garage", "Gece Filmi": "Night Film", "Portra Flaş": "Portra Flash", "Vitrin Flaş": "Window Flash", "Kanepe": "Sofa", "Kütüphane": "Library", "Teal Gece": "Teal Night", "Yeşil Flare": "Green Flare", "Röntgen Gri": "X-Ray Grey"};
+const ENRX=[["^(\\d+) kare$", "$1 frames"], ["^Kare (\\d+)$", "Frame $1"], ["^Yazı (\\d+)$", "Text $1"], ["^Foto (\\d+)$", "Photo $1"], ["^Hepsini kaydet \\((\\d+)\\)$", "Save all ($1)"], ["^Kaydediliyor (\\d+) / (\\d+)$", "Saving $1 / $2"], ["^(\\d+) / (\\d+) fotoğraf kaydedildi$", "$1 / $2 photos saved"], ["^(\\d+) fotoğraf hazırlandı \\(önizlemede galeriye yazılmaz\\)$", "$1 photos ready (the preview can't write to a gallery)"], ["^(\\d+) kare · en fazla 35$", "$1 frames · max 35"], ["^Grid (.+)$", "Grid $1"]].map(([a,b])=>[new RegExp(a),b]);
+const ENSUB=Object.entries({...EN,...{"kare, her biri": "slides, each", "bitti · 36 kare kontak baskı": "done · 36-frame contact sheet", "kare kontak": "frame contact sheet"}}).filter(([k])=>k.length>=6).sort((a,b)=>b[0].length-a[0].length);
+let LANG=(()=>{try{return localStorage.getItem("cbm-lang")||"tr"}catch(e){return "tr"}})();
+function trT(t){const k=t.trim();if(!k||LANG!=="en")return t;const r=EN[k];if(r!=null)return t.replace(k,r);for(const [re,rp] of ENRX)if(re.test(k))return t.replace(k,k.replace(re,rp));
+  let o=k,ch=false;for(const [p,e] of ENSUB)if(o.includes(p)){o=o.split(p).join(e);ch=true}return ch?t.replace(k,o):t}
+const TRA=["title","aria-label","placeholder"];
+function trNode(n){if(LANG!=="en")return;if(n.nodeType===3){if(n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))return;const v=n.nodeValue,w=trT(v);if(w!==v){if(n.__tr==null)n.__tr=v;n.nodeValue=w}return}
+  if(n.nodeType!==1||/^(SCRIPT|STYLE|CANVAS|SVG)$/i.test(n.nodeName))return;for(const a of TRA){const v=n.getAttribute(a);if(v){const w=trT(v);if(w!==v){if(!n.dataset["tr"+a.replace("-","")])n.dataset["tr"+a.replace("-","")]=v;n.setAttribute(a,w)}}}
+  for(const c of n.childNodes)trNode(c)}
+const trObs=new MutationObserver(ms=>{if(LANG!=="en")return;for(const m of ms){if(m.type==="characterData")trNode(m.target);else if(m.type==="attributes")trNode(m.target);else m.addedNodes.forEach(trNode)}});
+function untr(n){if(n.nodeType===3){if(n.__tr!=null){n.nodeValue=n.__tr;n.__tr=null}return}if(n.nodeType!==1)return;for(const a of TRA){const k="tr"+a.replace("-","");if(n.dataset&&n.dataset[k]){n.setAttribute(a,n.dataset[k]);delete n.dataset[k]}}for(const c of n.childNodes)untr(c)}
+function setLang(l){LANG=l;try{localStorage.setItem("cbm-lang",l)}catch(e){}document.documentElement.lang=l;if(l==="en")trNode(document.body);else untr(document.body);
+  try{seg();ui();if(!$("home").hidden)homeRender()}catch(e){}}
+trObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:TRA});
+
+// ---- copy / paste an edit, batch save ----
+let CLIP=(()=>{try{return JSON.parse(localStorage.getItem("cbm-clip")||"null")}catch(e){return null}})();
+function toast(t){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,1800)}
+function prog(t,sub){let el=$("prog");if(!el){el=document.createElement("div");el.id="prog";el.className="prog";document.body.appendChild(el)}if(t==null){el.hidden=true;return}el.hidden=false;el.innerHTML=`<div>${t}${sub?`<small>${sub}</small>`:""}</div>`}
+function copyEdit(){CLIP=JSON.parse(JSON.stringify(S));try{localStorage.setItem("cbm-clip",JSON.stringify(CLIP))}catch(e){}hap("confirm");toast("Ayar kopyalandı")}
+function pasteEdit(){if(!CLIP){toast("Önce bir ayar kopyala");return}S=merge(JSON.parse(JSON.stringify(D)),JSON.parse(JSON.stringify(CLIP)));commit();ui();paint();hap("confirm");toast("Ayar yapıştırıldı")}
+// one photo at a time: decode, render full size, save, free — the screen updates between photos
+async function batchSave(getters,st){let ok=0;const n=getters.length,keepI=imgs,keepC=cur;
+  for(let i=0;i<n;i++){prog(`Kaydediliyor ${i+1} / ${n}`,"Uygulamayı kapatma");await new Promise(r=>setTimeout(r,60));
+    try{const it=await getters[i]();if(!it)continue;const s2=JSON.parse(JSON.stringify(st));if(s2.k.lay!=="single")s2.k.lay="single";s2.fx.dbl=-1;
+      imgs=[it];cur=0;let o;try{o=compose(s2,outLong(it,s2),true)}finally{imgs=keepI;cur=keepC}
+      const outs=igOn(s2)?igOut(o,s2):[o];let good=true;if(NATIVE)for(const [j,c] of outs.entries())good=!!nativeSave(c,outs.length>1?`CBM_${i+1}_${j+1}`:`CBM_${i+1}`)&&good;
+      if(good)ok++;if(!keepI.includes(it)&&it.bmp){if(it.bmp.close)it.bmp.close();it.bmp=null;fullKeep=fullKeep.filter(o=>o!==it)}baseCache=[]}catch(e){console.warn(e)}}
+  prog(null);hap("confirm");toast(NATIVE?`${ok} / ${n} fotoğraf kaydedildi`:`${ok} fotoğraf hazırlandı (önizlemede galeriye yazılmaz)`);H.dirty=true;return ok}
 async function openItems(L){if(!L.length)return;if(L[0].local!=null){cur=L[0].local;hideHome();resetZoom();film();ui();paint();return}
   $("hload").hidden=false;const out=[];for(const it of L.slice(0,40)){try{const r=await fetch(`/photo/${it.id}.jpg`);if(r.ok)out.push([await r.blob(),`Foto ${it.id}`])}catch(e){}}
   $("hload").hidden=true;if(out.length){await loadBlobs(out);hideHome()}}
@@ -1114,13 +1242,13 @@ try{setSafe(!!localStorage.getItem("cbm-safe"))}catch(e){}
 $("bulb").onclick=()=>{setSafe(!document.documentElement.classList.contains("safelight"));hap("tick")};
 
 function showOut(o,txt){if(NATIVE){const ok=nativeSave(o,"CBM_kontak");txt+=" · "+SAVED_TXT(ok)}$("outVid").hidden=true;$("outImg").hidden=false;$("outImg").src=o.toDataURL("image/jpeg",.94);$("outInfo").textContent=txt;$("sheet").hidden=false}
-$("saveBtn").onclick=async()=>{ensureAC();const it=imgs[cur];$("busy").classList.add("on");if(S.k.lay==="single")await fullOf(it);setTimeout(()=>{const o=compose(S,outLong(it,S),true);const saved=NATIVE?nativeSave(o,"CBM"):"";
-  $("outVid").hidden=true;$("outImg").hidden=false;$("outImg").src=o.toDataURL("image/jpeg",.94);const what=S.k.lay==="contact"?"Kontak baskı":S.k.lay==="strip"?"Şerit kolaj":S.th.on?ISI.find(([v])=>isiOn(v))?.[1]:curLook().name;
-  $("outInfo").textContent=`${o.width}×${o.height} px · ${what}. ${SAVED_TXT(saved)}`;$("busy").classList.remove("on");hap("confirm");shutter();H.dirty=true;if(S.k.lay==="single")eject(o,()=>{$("sheet").hidden=false});else $("sheet").hidden=false;
+$("saveBtn").onclick=async()=>{ensureAC();const it=imgs[cur];$("busy").classList.add("on");if(S.k.lay==="single")await fullOf(it);setTimeout(()=>{let o=compose(S,outLong(it,S),true);let saved,igN=0;if(igOn(S)){const outs=igOut(o,S);igN=outs.length;saved=NATIVE?outs.map((c,i)=>nativeSave(c,outs.length>1?`CBM_IG${i+1}`:"CBM_IG")).every(Boolean):"";o=outs.length>1?slidesPreview(outs):outs[0]}else saved=NATIVE?nativeSave(o,"CBM"):"";
+  $("outVid").hidden=true;$("outImg").hidden=false;$("outImg").src=o.toDataURL("image/jpeg",.94);const what=S.k.lay==="contact"?"Kontak baskı":S.k.lay==="strip"?"Şerit kolaj":S.k.lay==="grid"?`Grid ${S.k.grid.replace("x","×")}`:S.th.on?ISI.find(([v])=>isiOn(v))?.[1]:curLook().name;
+  $("outInfo").textContent=igN>1?`Carousel · ${igN} kare, her biri ${IGF[S.ig.f].join("×")} px · ${what}. ${SAVED_TXT(saved)}`:`${o.width}×${o.height} px · ${what}. ${SAVED_TXT(saved)}`;$("busy").classList.remove("on");hap("confirm");shutter();H.dirty=true;if(S.k.lay==="single")eject(o,()=>{$("sheet").hidden=false});else $("sheet").hidden=false;
   if(roll&&S.k.lay==="single"){const full=rollAdd(o);$("outInfo").textContent+=` · Rulo ${roll.name}: ${roll.n}/36`;if(full){const c=rollContact();if(c)setTimeout(()=>showOut(c,`${roll.name} bitti · 36 kare kontak baskı`),900)}ui()}},40)};
 $("modal").onclick=e=>{if(e.target===$("modal"))$("modal").hidden=true};
 $("closeSheet").onclick=()=>{$("sheet").hidden=true;const v=$("outVid");v.pause&&v.pause()};
-$("resetAll").onclick=()=>{S=JSON.parse(JSON.stringify(D));S.look="orig";S.t={...LOOKS[0].t};imgs.forEach(i=>{i.ox=.5;i.oy=.5});tool=null;commit();ui();paint()};
+$("resetAll").onclick=()=>{S=JSON.parse(JSON.stringify(D));S.look="orig";S.t={...LOOKS[0].t};imgs.forEach(i=>{i.ox=.5;i.oy=.5;i.geo=undefined});tool=null;commit();ui();paint()};
 {const g=$("grab"),p=$("panel");let y0=null,moved=false;const set=o=>{p.classList.toggle("open",o);setTimeout(subjMark,480)};
   g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);y0=e.clientY;moved=false};
   g.onpointermove=e=>{if(y0===null)return;const dy=e.clientY-y0;if(Math.abs(dy)>24&&!moved){moved=true;if(dy>0&&!p.classList.contains("open"))enterFull();else set(dy<0)}};
@@ -1128,6 +1256,7 @@ $("resetAll").onclick=()=>{S=JSON.parse(JSON.stringify(D));S.look="orig";S.t={..
   g.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")set(!p.classList.contains("open"))};g.tabIndex=0}
 
 seg();
+if(LANG==="en"){document.documentElement.lang="en";trNode(document.body)}
 (async()=>{if(!NATIVE){const b64=x=>{const bin=atob(x.split(",")[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:"image/jpeg"})};
   if(window.CBM_DEMO){imgs=[];for(const [i,d] of window.CBM_DEMO.entries()){const it=await load(b64(d),"Kare "+(i+1));it.date=Date.now()-Math.floor(i/3)*86400000;imgs.push(it)}}
   else imgs=[await load(b64(SAMPLE),"Örnek kare")];film();ui();paint();commit()}else{seg();ui()}showHome()})();
