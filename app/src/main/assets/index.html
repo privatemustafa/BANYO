@@ -226,7 +226,7 @@ html.safelight .tool.on i,html.safelight .nav button.on{color:#1a0200}
 .hday{font:600 11px "Inter Tight",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#7c7c7c;padding:26px 20px 12px}
 html.safelight .hday{color:var(--ink)}
 /* photos straight on black, on a grid, each a hair off-straight */
-.hstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:16px 12px;padding:2px 16px;content-visibility:auto;contain-intrinsic-size:auto 320px}
+.hstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:16px 12px;padding:18px 16px 2px;content-visibility:auto;contain-intrinsic-size:auto 320px}
 .hf{position:relative;display:block;padding:0;background:none;border-radius:0;transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--r,0deg));transition:transform .25s}
 .hf:active{transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--r,0deg)) scale(.97)}
 .hf img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:0;background:#121212}
@@ -1180,7 +1180,8 @@ function homeRender(){const g=$("hgrid");
   let html="",last="";
   if(NATIVE&&H.perm==="partial")html+=`<div class="hnote">Sadece izin verdiğin fotolar görünüyor <button class="chip" id="hpMore">Daha fazlası</button></div>`;
   if(!H.items.length)html+=`<div class="hperm"><b>${H.filter==="edited"?"Henüz kaydettiğin bir düzenleme yok":"Galeri boş"}</b><p>${NATIVE?"":"Önizlemede telefon galerisi yok. Sağ üstteki + ile foto aç."}</p></div>`;
-  H.items.forEach((it,i)=>{const lb=dayLabel(it.date);if(lb!==last){if(last)html+=`</div>`;html+=`<div class="hday">${lb}</div><div class="hstrip">`;last=lb}
+  // no date headers: one continuous grid of photos on black
+  H.items.forEach((it,i)=>{if(!last){html+=`<div class="hstrip">`;last="x"}
     const hs=tilt(it.id||it.src||i);html+=`<button class="hf${H.sel.has(i)?" sel":""}" data-i="${i}" style="--r:${hs[0]}deg;--dx:${hs[1]}px;--dy:${hs[2]}px"><img loading="lazy" decoding="async" alt="" src="${it.src}"><svg class="mk" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${markPath(i+1)}"/></svg></button>`});
   if(last)html+=`</div>`;if(!H.done)html+=`<div class="hmore">…</div>`;g.innerHTML=html;
   const more=$("hpMore");if(more)more.onclick=()=>{try{Android.requestGallery()}catch(e){}}}
